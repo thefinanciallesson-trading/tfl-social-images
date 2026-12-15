@@ -22,7 +22,7 @@ function caption(t){const L=SC.lines.find(l=>t>=l.t0&&t<l.t1+0.25);if(!L)return;
   x.save();x.globalAlpha=a;x.fillStyle='#FFFFFF';rr(250,925,1420,105,16);x.fill();x.strokeStyle=INK;x.lineWidth=3;x.stroke();x.fillStyle=INK;x.font='36px PH';wrap(L.tx,280,968,1360,42);x.restore()}
 // ---- chart ----
 function mkChart(D,R){const N=D.c.length;let lo=1e9,hi=-1e9;for(let i=0;i<N;i++){lo=Math.min(lo,D.l[i]);hi=Math.max(hi,D.h[i]);for(const k of R.keys||[]){if(D[k][i]!=null){lo=Math.min(lo,D[k][i]);hi=Math.max(hi,D[k][i])}}}
-  const pad=(hi-lo)*(R.pad??0.08);lo-=pad;hi+=pad;let mlo=1e9,mhi=-1e9;for(let i=0;i<N;i++){mlo=Math.min(mlo,D.macd[i],D.macds[i]);mhi=Math.max(mhi,D.macd[i],D.macds[i])}const mp=(mhi-mlo)*.15;mlo-=mp;mhi+=mp;
+  const pad=(hi-lo)*(R.pad??0.08);lo-=pad;hi+=pad;let mlo=1e9,mhi=-1e9;for(let i=0;i<N;i++){mlo=Math.min(mlo,D.macd[i],D.macds[i]);mhi=Math.max(mhi,D.macd[i],D.macds[i])}const mp=(mhi-mlo)*.15;mlo-=mp;mhi+=mp;if(R.mr){mlo=-R.mr;mhi=R.mr}
   const W=(R.x1-R.x0-50)/N;return {D,R,N,BW:W,bx:i=>R.x0+25+(i+.5)*W,py:v=>R.py1-(v-lo)/(hi-lo)*(R.py1-R.py0),ry:v=>R.ry1-(v-10)/80*(R.ry1-R.ry0),my:v=>R.my1-(v-mlo)/(mhi-mlo)*(R.my1-R.my0)}}
 function cline(C,key,f,upto,col,w,alpha=1,from=0){const D=C.D;x.save();x.globalAlpha=alpha;x.strokeStyle=col;x.lineWidth=w;x.lineJoin='round';x.beginPath();let st=false;for(let i=from;i<=upto;i++){const v=D[key][i];if(v==null)continue;const X=C.bx(i),Y=f(v);st?x.lineTo(X,Y):x.moveTo(X,Y);st=true}x.stroke();x.restore()}
 function chart(C,shown,focus,o={}){const D=C.D,R=C.R,N=C.N;shown=Math.min(N-1,shown);const full=Math.floor(shown),fr=shown-full,from=o.from||0;
