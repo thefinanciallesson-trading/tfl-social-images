@@ -55,11 +55,29 @@ function sticky(lines,X,Y,W,H,p,ang=0.03,col='#FFDD45'){if(p<=0)return;const e=e
   x.shadowColor='rgba(0,0,0,.2)';x.shadowBlur=12;x.shadowOffsetY=5;x.fillStyle=col;x.fillRect(-W/2,-H/2,W,H);x.shadowColor='transparent';x.fillStyle=INK;let y=-H/2+44;lines.forEach(([t,f])=>{x.font=f;x.fillText(t,-W/2+22,y);y+=parseInt(f.match(/(\d+)px/)[1])*1.18});x.restore()}
 function card(X,Y,W,H,p,top){if(p<=0)return false;x.save();x.globalAlpha=p;x.translate(0,(1-p)*24);x.fillStyle='#fff';rr(X,Y,W,H,18);x.fill();x.strokeStyle=INK;x.lineWidth=3;x.stroke();if(top){x.fillStyle=top;x.fillRect(X+2,Y+2,W-4,12)}x.restore();return true}
 function scene(t){const s=SC.scenes.find(s=>t>=s[1]&&t<s[2])||SC.scenes[SC.scenes.length-1];return {id:s[0],u:t-s[1],D:s[2]-s[1]}}
-// closing scene used at the end of every lesson
-function closing(u,next){header('');const p=ease(u/0.6);x.save();x.globalAlpha=p;
-  x.fillStyle=INK;x.font='84px PM';x.textAlign='center';x.fillText('THANKS FOR WATCHING',960,330);
-  x.fillStyle='#FFDD45';rr(560,380,800,96,14);x.fill();x.fillStyle=INK;x.font='46px PM';x.fillText('SUBSCRIBE',960,446);
-  x.fillStyle=BLU;x.font='700 44px CV';x.fillText('One lesson at a time. Practice each one before moving on.',960,540);
-  if(next){x.fillStyle=RED;x.font='30px PH';x.fillText('NEXT LESSON',960,640);x.fillStyle=INK;x.font='46px PM';x.fillText(next,960,700)}
-  x.fillStyle='#777';x.font='28px PH';x.fillText('Educational content only. Not financial advice. Trading involves risk of loss.',960,820);
-  x.fillStyle='#8B8B8B';x.font='italic 36px CV';x.fillText('@TheFinancialLesson',960,880);x.textAlign='left';x.restore()}
+// closing scene matched to the channel's existing long-form ending (Dec 15, 2026):
+// takeaway headline -> subscribe bar slides in -> cursor clicks LIKE, SUBSCRIBE, bell -> "new lesson every day" + Instagram line + disclaimer
+const LOGO=new Image();LOGO.src=window.LOGO_SRC||'';
+function closing(u,head,hi,tBar,ig='@tfltradingacademy'){
+  header('');const hp=ease(u/0.6);x.save();x.globalAlpha=hp;x.textAlign='center';x.font='62px PM';
+  head.forEach((ln,i)=>{const y=210+i*78;if(hi===i){const w=x.measureText(ln).width;x.save();x.fillStyle='rgba(255,221,69,.85)';x.translate(960,y-8);x.rotate(-0.012);rr(-w/2-14,-6,w+28,26,13);x.fill();x.restore()}x.fillStyle=INK;x.fillText(ln,960,y)});
+  x.restore();x.textAlign='left';
+  const b=u-tBar;if(b<0)return;const bp=ease(b/0.5),Y=430+(1-bp)*40;x.save();x.globalAlpha=bp;
+  x.fillStyle='#FFFDF8';rr(150,Y,1620,170,20);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();
+  x.save();x.beginPath();x.arc(262,Y+85,68,0,7);x.clip();if(LOGO.complete)x.drawImage(LOGO,194,Y+17,136,136);x.restore();x.strokeStyle='#C9A24A';x.lineWidth=4;x.beginPath();x.arc(262,Y+85,68,0,7);x.stroke();
+  x.fillStyle=INK;x.font='50px PM';x.fillText('The Financial Lesson',355,Y+82);x.fillStyle='#555';x.font='30px PH';x.fillText('@TheFinancialLesson',358,Y+124);
+  const tL=b-1.3,tS=b-2.3,tB=b-3.1;
+  // LIKE
+  const liked=tL>0;x.fillStyle=liked?INK:'#fff';rr(990,Y+42,240,88,44);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();x.fillStyle=liked?'#fff':INK;x.font='40px PM';x.fillText('👍 LIKE',1028,Y+100);
+  // SUBSCRIBE
+  const sub=tS>0;x.fillStyle=sub?'#E6E3DC':RED;rr(1258,Y+42,330,88,44);x.fill();x.strokeStyle=sub?'#999':RED;x.stroke();x.fillStyle=sub?INK:'#fff';x.font=(sub?'34px':'36px')+' PM';x.textAlign='center';x.fillText(sub?'SUBSCRIBED':'SUBSCRIBE',1423,Y+99);
+  // bell
+  const wig=tB>0&&tB<0.8?Math.sin(tB*40)*0.3*(1-tB/0.8):0;x.save();x.translate(1665,Y+82);x.rotate(wig);x.font='64px sans-serif';x.fillText('🔔',0,22);x.restore();x.textAlign='left';
+  // cursor: enters, clicks LIKE, SUBSCRIBE, bell
+  const P=[[1500,Y+300,0],[1110,Y+90,1.2],[1110,Y+90,1.4],[1430,Y+95,2.2],[1430,Y+95,2.6],[1690,Y+100,3.0],[1720,Y+130,4.2]];
+  let cx=P[0][0],cy=P[0][1];for(let k=1;k<P.length;k++){if(b>=P[k-1][2]){const q=ease((b-P[k-1][2])/Math.max(.01,P[k][2]-P[k-1][2]));cx=P[k-1][0]+(P[k][0]-P[k-1][0])*q;cy=P[k-1][1]+(P[k][1]-P[k-1][1])*q}}
+  const click=[1.3,2.3,3.1].some(c=>b>c&&b<c+0.15);x.save();x.translate(cx,cy);if(click)x.scale(.88,.88);x.fillStyle='#fff';x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.moveTo(0,0);x.lineTo(0,46);x.lineTo(12,35);x.lineTo(22,56);x.lineTo(30,52);x.lineTo(20,32);x.lineTo(36,32);x.closePath();x.fill();x.stroke();x.restore();
+  x.restore();
+  const np=clamp((b-3.4)/0.5,0,1);if(np>0){x.save();x.globalAlpha=np;x.fillStyle=INK;x.font='700 36px CV';x.fillText('🔔 new lesson every day',1440,Y+222);
+    x.textAlign='center';x.fillStyle=BLU;x.font='30px PH';x.fillText('Daily trading lessons on Instagram: '+ig,960,Y+275);x.fillStyle='#888';x.font='25px PH';x.fillText('Educational content only. Not financial advice. Trading involves risk of loss.',960,Y+315);x.textAlign='left';x.restore()}
+}

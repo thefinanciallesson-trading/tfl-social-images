@@ -5,4 +5,4 @@ Chart Check: cc_data.py -> cc.html -> shoot_v.py, audio from tfl/cc_tt/TFL_CC_05
 Notebook: nb_make.py (uses trading_nb/make.py layers + nb_audio).
 
 Lesson pipeline (Dec 15): engine.js = shared long-form engine (paper, header, captions, chart w/ panels, legend, notes, stickies, closing scene). Per lesson: lN_data.py, lN_script.py, lN.html (scenes), lN_nb.py (notebook), cc_lN.html (Chart Check; audio from TFL_CC_05).
-NOTE: the closing scene is a placeholder until it is matched to the existing long-form ending (check in Studio via Chrome).
+Closing scene matched Dec 15 to the channel ending (takeaway headline, subscribe bar with logo, LIKE/SUBSCRIBE/bell clicks, IG line). Build pages with build.py (embeds logo.png).

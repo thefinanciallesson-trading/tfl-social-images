@@ -3,7 +3,7 @@
 @font-face{font-family:CV;src:url("file:///home/claude/tfl-social-images/tools/trading_nb/fonts/Caveat%5Bwght%5D.ttf");font-weight:400 700}
 @font-face{font-family:PH;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PatrickHand-Regular.ttf)}
 html,body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="2560" height="1440"></canvas>
-<script>const DATA=__DATA__, SC=__SCRIPT__; window.DUR=SC.dur; const HEAD='RAINBOW MOMENTUM METHOD  ·  LESSON 1';</script>
+<script>const DATA=__DATA__, SC=__SCRIPT__; window.LOGO_SRC='__LOGO__'; window.DUR=SC.dur; const HEAD='RAINBOW MOMENTUM METHOD  ·  LESSON 1';</script>
 <script src="file:///home/claude/rmm/build/engine.js"></script>
 <script>
 const REV=DATA.rev, CONT=DATA.cont, CHOP=DATA.chop;
@@ -65,7 +65,7 @@ function draw(t){base();const S=scene(t),u=S.u,Dd=S.D;
       if(i<4)arrow(X+332,460,X+350,460,clamp((u-1-i*0.9)/0.3,0,1),INK);x.restore()});
     note('Practice each lesson before moving to the next.',110,740,clamp((u-Dd*0.6)/0.6,0,1),BLU,44,0);
   }
-  else if(S.id===8){const lt=SC.lines.filter(l=>l.s===8);const endT=lt[lt.length-1].t1-SC.scenes.find(s=>s[0]===8)[1];closing(u,'THE 5-MINUTE CANDLE')}
+  else if(S.id===8){const lt=SC.lines.filter(l=>l.s===8),s0=SC.scenes.find(s=>s[0]===8)[1];closing(u,['BE PATIENT.','LET THE MARKET','SHOW YOU THE OPPORTUNITY.'],2,lt[1].t0-s0)}
   caption(t);
 }
 </script></body></html>

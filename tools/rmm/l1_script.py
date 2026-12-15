@@ -19,7 +19,9 @@ S = [
  (6, "None of these are automatic buy or sell buttons. Each one is a reason to look closer and evaluate, in context."),
  (7, "Over the next lessons, we'll take each piece on its own: candles, the EMAs, VWAP, key levels, RSI and MACD."),
  (7, "Then we'll read the market, learn how to get in, how to stay in, and how to get out. Practice each lesson before moving to the next."),
- (8, "Next up: the five-minute candle, and why the close matters so much. Thanks for watching."),
+ (8, "So remember: be patient, and let the market show you the opportunity. Next up, the five-minute candle."),
+ (8, "If this helped, make sure you like and subscribe to The Financial Lesson."),
+ (8, "And if you want the full step-by-step path, TFL Trading Academy is linked in the description."),
 ]
 t = 1.0; lines = []
 for sc, tx in S:
@@ -28,10 +30,10 @@ for sc, tx in S:
 scn = {}
 for L in lines:
     a = scn.setdefault(L['s'], [L['t0'], L['t1']]); a[1] = L['t1']
-sc = [[s, scn[s][0] - 0.35, scn[s][1] + 0.35] for s in sorted(scn)]; sc[0][1] = 0; sc[-1][2] += 4.0
+sc = [[s, scn[s][0] - 0.35, scn[s][1] + 0.35] for s in sorted(scn)]; sc[0][1] = 0; sc[-1][2] += 1.5
 json.dump({'lines': lines, 'scenes': sc, 'dur': round(sc[-1][2], 2)}, open('l1_script.json', 'w'))
 names = {1: 'Intro', 2: 'What it is', 3: 'Two kinds of opportunity', 4: 'Patience', 5: 'The four stages', 6: 'Not a signal system', 7: 'The road ahead', 8: 'Closing'}
-with open('/home/claude/rmm/out/RMM_L01_Script.txt', 'w') as f:
+with open('/dev/null', 'w') as f:
     f.write("RAINBOW MOMENTUM METHOD · LESSON 1: THE BIG PICTURE\nVoiceover script. Read at your natural pace; I'll sync the video to your recording.\n")
     last = None
     for L in lines:
