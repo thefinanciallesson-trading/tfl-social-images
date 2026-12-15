@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PM;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PermanentMarker-Regular.ttf)}
+@font-face{font-family:CV;src:url("file:///home/claude/tfl-social-images/tools/trading_nb/fonts/Caveat%5Bwght%5D.ttf");font-weight:400 700}
+@font-face{font-family:PH;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PatrickHand-Regular.ttf)}
+html,body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="2560" height="1440"></canvas>
+<script>const DATA=__DATA__, SC=__SCRIPT__; window.LOGO_SRC='__LOGO__'; window.DUR=SC.dur; const HEAD='RAINBOW MOMENTUM METHOD  ·  LESSON __N__';</script>
+<script>__ENGINE__</script>
+<script>
+function sliceD(D,a,b){const o={};for(const k in D){o[k]=Array.isArray(D[k])?D[k].slice(a,b):D[k]}return o}
+function S0(id){return SC.scenes.find(s=>s[0]===id)[1]}
+function LT(id,i){return SC.lines.filter(l=>l.s===id)[i].t0-S0(id)}
+function candle(X,o,h,l,c,py,w,lw=3){const up=c>=o;x.save();x.strokeStyle=up?GRN:RED;x.fillStyle=up?'#F8F4EA':RED;x.lineWidth=lw;x.beginPath();x.moveTo(X,py(h));x.lineTo(X,py(Math.max(o,c)));x.moveTo(X,py(Math.min(o,c)));x.lineTo(X,py(l));x.stroke();const t=py(Math.max(o,c)),b=Math.max(py(Math.min(o,c)),t+3);x.fillRect(X-w/2,t,w,b-t);x.strokeRect(X-w/2,t,w,b-t);x.restore()}
+function titleScene(u,kick,l1,l2,sub){header('');const p=ease(u/0.8);x.save();x.globalAlpha=p;x.fillStyle=RED;x.font='34px PH';x.fillText(kick,112,250);
+  x.fillStyle=INK;x.font='86px PM';x.fillText(l1,110,360);const w=x.measureText(l2).width;x.fillStyle='#FFDD45';x.save();x.translate(100,395);x.rotate(-0.01);x.fillRect(0,0,w+40,108);x.restore();x.fillStyle=INK;x.fillText(l2,120,475);
+  x.fillStyle=BLU;x.font='700 48px CV';x.fillText(sub,115,575);x.restore()}
+__SCENES__
+</script></body></html>

@@ -33,6 +33,7 @@ function chart(C,shown,focus,o={}){const D=C.D,R=C.R,N=C.N;shown=Math.min(N-1,sh
     x.fillStyle='#777';x.font='20px PH';x.textAlign='right';x.fillText('Price',R.x0-10,R.py0+14);x.fillText('5-min',R.x0-10,R.py0+36);x.fillText('RSI 9',R.x0-10,R.ry0+20);x.fillText('MACD',R.x0-10,R.my0+20);x.fillText('8/21/5',R.x0-10,R.my0+42);x.textAlign='left';
     [[69,RED,null],[50,'#888',[8,8]],[31,GRN,null]].forEach(([v,c,d])=>{x.save();x.strokeStyle=c;x.globalAlpha=.55;x.lineWidth=1.5;if(d)x.setLineDash(d);x.beginPath();x.moveTo(R.x0+10,C.ry(v));x.lineTo(R.x1,C.ry(v));x.stroke();x.restore();x.fillStyle=c;x.font='19px PH';x.fillText(v,R.x1+8,C.ry(v)+6)});
     x.save();x.strokeStyle='#888';x.setLineDash([8,8]);x.lineWidth=1.5;x.beginPath();x.moveTo(R.x0+10,C.my(0));x.lineTo(R.x1,C.my(0));x.stroke();x.restore();x.fillStyle='#888';x.font='19px PH';x.fillText('0',R.x1+8,C.my(0)+6)}
+  x.save();x.beginPath();x.rect(R.x0+2,R.py0-14,R.x1-R.x0+20,R.py1-R.py0+24);x.clip();
   const ks=o.keys||['e250','e110','e24','e13','e8','e5'];
   for(const k of ks){if(k==='e250'){cline(C,k,C.py,full,'#9A9A9A',6.5*s,a(k),from);cline(C,k,C.py,full,'#FFFFFF',3.5*s,a(k),from)}else cline(C,k,C.py,full,EC[k],(k==='e8'&&o.orange?6:3.5)*s,a(k),from)}
   if(o.vwap!==false)cline(C,'vwap',C.py,full,PINK,4.5*s,a('vwap'),from);
@@ -40,6 +41,7 @@ function chart(C,shown,focus,o={}){const D=C.D,R=C.R,N=C.N;shown=Math.min(N-1,sh
     x.save();x.globalAlpha=al;x.strokeStyle=up?GRN:RED;x.fillStyle=up?'#F8F4EA':RED;x.lineWidth=2.4*s;
     x.beginPath();x.moveTo(X,C.py(D.h[i]));x.lineTo(X,C.py(Math.max(D.o[i],D.c[i])));x.moveTo(X,C.py(Math.min(D.o[i],D.c[i])));x.lineTo(X,C.py(D.l[i]));x.stroke();
     const t=C.py(Math.max(D.o[i],D.c[i])),b=Math.max(C.py(Math.min(D.o[i],D.c[i])),t+2);x.fillRect(X-w/2,t,w,b-t);x.strokeRect(X-w/2,t,w,b-t);x.restore()}
+  x.restore();
   if(R.panels){cline(C,'rsi',C.ry,full,'#7B3FBF',3,o.rsiA??1,from);cline(C,'rsis',C.ry,full,'#D4A300',3,o.rsiA??1,from);cline(C,'macd',C.my,full,'#1E66D0',3,o.macdA??1,from);cline(C,'macds',C.my,full,'#FB8C00',3,o.macdA??1,from)}
   if(o.hide&&full<N-1){const X=C.bx(full)+C.BW*0.6,y0=R.py0-10,y1=(R.panels?R.my1:R.py1)+6;x.save();x.fillStyle='rgba(248,244,234,0.94)';x.fillRect(X,y0,R.x1-X+4,y1-y0);x.beginPath();x.rect(X,y0,R.x1-X+4,y1-y0);x.clip();x.strokeStyle='rgba(31,35,64,.2)';x.lineWidth=2;for(let k=-900;k<1400;k+=26){x.beginPath();x.moveTo(X+k,y0);x.lineTo(X+k-560,y1);x.stroke()}x.restore();
     x.save();x.strokeStyle=INK;x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(X,y0);x.lineTo(X,y1);x.stroke();x.restore();
