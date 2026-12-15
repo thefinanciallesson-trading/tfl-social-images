@@ -3,3 +3,6 @@ rmm_data.py: synthetic candles + EMAs 5/8/13/24/110/250, VWAP proxy, RSI 9/EMA5,
 Long-form: python3 lf_data.py; python3 lf_script.py; build lf_built.html (replace __DATA__/__SCRIPT__); python3 shoot.py lf_built.html out.mp4 (2560x1440).
 Chart Check: cc_data.py -> cc.html -> shoot_v.py, audio from tfl/cc_tt/TFL_CC_05.mp4.
 Notebook: nb_make.py (uses trading_nb/make.py layers + nb_audio).
+
+Lesson pipeline (Dec 15): engine.js = shared long-form engine (paper, header, captions, chart w/ panels, legend, notes, stickies, closing scene). Per lesson: lN_data.py, lN_script.py, lN.html (scenes), lN_nb.py (notebook), cc_lN.html (Chart Check; audio from TFL_CC_05).
+NOTE: the closing scene is a placeholder until it is matched to the existing long-form ending (check in Studio via Chrome).

@@ -1,0 +1,65 @@
+// Rainbow Momentum Method long-form engine (1920x1080 logical, drawn at 2560x1440)
+const cv=document.getElementById('c'), x=cv.getContext('2d');
+const INK='#1F2340', RED='#C8423B', GRN='#1E8A43', BLU='#2747C9', PINK='#EC4899', CYAN='#00BCD4';
+const EC={e5:'#E53935',e8:'#FB8C00',e13:'#F2C200',e24:'#111111',e110:'#1E66D0',e250:'#FFFFFF'};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=t=>1-Math.pow(1-clamp(t,0,1),3);
+function rnd(i){return Math.abs((Math.sin(i*12.9898)*43758.5453)%1)}
+let paper=null;
+function makePaper(){const p=document.createElement('canvas');p.width=2560;p.height=1440;const g=p.getContext('2d');g.scale(4/3,4/3);
+  let gr=g.createLinearGradient(0,0,1920,1080);gr.addColorStop(0,'#A88E66');gr.addColorStop(1,'#8E7652');g.fillStyle=gr;g.fillRect(0,0,1920,1080);
+  for(let i=0;i<9000;i++){g.fillStyle=`rgba(${i%2?60:255},${i%2?40:240},${i%2?20:200},0.05)`;g.fillRect(rnd(i)*1920,rnd(i+7)*1080,2,2)}
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(40,44,1846,1014);g.fillStyle='#F8F4EA';g.fillRect(30,30,1860,1020);
+  g.strokeStyle='#C9D6E6';g.lineWidth=2;for(let y=150;y<1040;y+=46){g.beginPath();g.moveTo(30,y);g.lineTo(1890,y);g.stroke()}
+  g.fillStyle='rgba(236,226,190,.85)';g.save();g.translate(790,30);g.rotate(-0.02);g.fillRect(-130,-22,260,50);g.restore();paper=p}
+function base(){if(!paper)makePaper();x.setTransform(1,0,0,1,0,0);x.drawImage(paper,0,0);x.setTransform(4/3,0,0,4/3,0,0)}
+function header(sec){x.fillStyle='#8B8B8B';x.font='24px PH';x.textAlign='left';x.fillText(HEAD,90,92);
+  x.font='italic 32px CV';x.textAlign='right';x.fillText('@TheFinancialLesson',1830,92);x.textAlign='left';
+  if(sec){x.fillStyle=RED;x.font='26px PH';x.fillText(sec,90,126)}}
+function title(t,y=190,size=54){x.fillStyle=INK;x.font=`${size}px PM`;x.fillText(t,90,y)}
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function wrap(t,X,Y,W,LH){const w=t.split(' ');let line='',y=Y;for(const s of w){const tt=line?line+' '+s:s;if(x.measureText(tt).width>W){x.fillText(line,X,y);line=s;y+=LH}else line=tt}x.fillText(line,X,y)}
+function caption(t){const L=SC.lines.find(l=>t>=l.t0&&t<l.t1+0.25);if(!L)return;const a=clamp((t-L.t0)/0.25,0,1)*clamp((L.t1+0.25-t)/0.25,0,1);
+  x.save();x.globalAlpha=a;x.fillStyle='#FFFFFF';rr(250,925,1420,105,16);x.fill();x.strokeStyle=INK;x.lineWidth=3;x.stroke();x.fillStyle=INK;x.font='36px PH';wrap(L.tx,280,968,1360,42);x.restore()}
+// ---- chart ----
+function mkChart(D,R){const N=D.c.length;let lo=1e9,hi=-1e9;for(let i=0;i<N;i++){lo=Math.min(lo,D.l[i]);hi=Math.max(hi,D.h[i]);for(const k of R.keys||[]){if(D[k][i]!=null){lo=Math.min(lo,D[k][i]);hi=Math.max(hi,D[k][i])}}}
+  const pad=(hi-lo)*(R.pad??0.08);lo-=pad;hi+=pad;let mlo=1e9,mhi=-1e9;for(let i=0;i<N;i++){mlo=Math.min(mlo,D.macd[i],D.macds[i]);mhi=Math.max(mhi,D.macd[i],D.macds[i])}const mp=(mhi-mlo)*.15;mlo-=mp;mhi+=mp;
+  const W=(R.x1-R.x0-50)/N;return {D,R,N,BW:W,bx:i=>R.x0+25+(i+.5)*W,py:v=>R.py1-(v-lo)/(hi-lo)*(R.py1-R.py0),ry:v=>R.ry1-(v-10)/80*(R.ry1-R.ry0),my:v=>R.my1-(v-mlo)/(mhi-mlo)*(R.my1-R.my0)}}
+function cline(C,key,f,upto,col,w,alpha=1,from=0){const D=C.D;x.save();x.globalAlpha=alpha;x.strokeStyle=col;x.lineWidth=w;x.lineJoin='round';x.beginPath();let st=false;for(let i=from;i<=upto;i++){const v=D[key][i];if(v==null)continue;const X=C.bx(i),Y=f(v);st?x.lineTo(X,Y):x.moveTo(X,Y);st=true}x.stroke();x.restore()}
+function chart(C,shown,focus,o={}){const D=C.D,R=C.R,N=C.N;shown=Math.min(N-1,shown);const full=Math.floor(shown),fr=shown-full,from=o.from||0;
+  const a=k=>(!focus||focus.includes(k))?1:0.25, s=o.scale||1;
+  if(!o.noaxis){x.strokeStyle=INK;x.lineWidth=3*s;x.beginPath();x.moveTo(R.x0,R.py0-10);x.lineTo(R.x0,(R.panels?R.my1:R.py1)+8);x.lineTo(R.x1,(R.panels?R.my1:R.py1)+8);x.stroke();}
+  if(R.panels){x.strokeStyle='rgba(31,35,64,.3)';x.lineWidth=1.5;[(R.py1+R.ry0)/2,(R.ry1+R.my0)/2].forEach(y=>{x.beginPath();x.moveTo(R.x0,y);x.lineTo(R.x1,y);x.stroke()});
+    // panel labels sit in the gutter to the left of the axis, never over the lines
+    x.fillStyle='#777';x.font='20px PH';x.textAlign='right';x.fillText('Price',R.x0-10,R.py0+14);x.fillText('5-min',R.x0-10,R.py0+36);x.fillText('RSI 9',R.x0-10,R.ry0+20);x.fillText('MACD',R.x0-10,R.my0+20);x.fillText('8/21/5',R.x0-10,R.my0+42);x.textAlign='left';
+    [[69,RED,null],[50,'#888',[8,8]],[31,GRN,null]].forEach(([v,c,d])=>{x.save();x.strokeStyle=c;x.globalAlpha=.55;x.lineWidth=1.5;if(d)x.setLineDash(d);x.beginPath();x.moveTo(R.x0+10,C.ry(v));x.lineTo(R.x1,C.ry(v));x.stroke();x.restore();x.fillStyle=c;x.font='19px PH';x.fillText(v,R.x1+8,C.ry(v)+6)});
+    x.save();x.strokeStyle='#888';x.setLineDash([8,8]);x.lineWidth=1.5;x.beginPath();x.moveTo(R.x0+10,C.my(0));x.lineTo(R.x1,C.my(0));x.stroke();x.restore();x.fillStyle='#888';x.font='19px PH';x.fillText('0',R.x1+8,C.my(0)+6)}
+  const ks=o.keys||['e250','e110','e24','e13','e8','e5'];
+  for(const k of ks){if(k==='e250'){cline(C,k,C.py,full,'#9A9A9A',6.5*s,a(k),from);cline(C,k,C.py,full,'#FFFFFF',3.5*s,a(k),from)}else cline(C,k,C.py,full,EC[k],(k==='e8'&&o.orange?6:3.5)*s,a(k),from)}
+  if(o.vwap!==false)cline(C,'vwap',C.py,full,PINK,4.5*s,a('vwap'),from);
+  for(let i=from;i<=full;i++){const al=(i===full&&fr<1&&o.grow)?Math.max(fr,0.15):1;const up=D.c[i]>=D.o[i],X=C.bx(i),w=C.BW*0.62;
+    x.save();x.globalAlpha=al;x.strokeStyle=up?GRN:RED;x.fillStyle=up?'#F8F4EA':RED;x.lineWidth=2.4*s;
+    x.beginPath();x.moveTo(X,C.py(D.h[i]));x.lineTo(X,C.py(Math.max(D.o[i],D.c[i])));x.moveTo(X,C.py(Math.min(D.o[i],D.c[i])));x.lineTo(X,C.py(D.l[i]));x.stroke();
+    const t=C.py(Math.max(D.o[i],D.c[i])),b=Math.max(C.py(Math.min(D.o[i],D.c[i])),t+2);x.fillRect(X-w/2,t,w,b-t);x.strokeRect(X-w/2,t,w,b-t);x.restore()}
+  if(R.panels){cline(C,'rsi',C.ry,full,'#7B3FBF',3,o.rsiA??1,from);cline(C,'rsis',C.ry,full,'#D4A300',3,o.rsiA??1,from);cline(C,'macd',C.my,full,'#1E66D0',3,o.macdA??1,from);cline(C,'macds',C.my,full,'#FB8C00',3,o.macdA??1,from)}
+  if(o.hide&&full<N-1){const X=C.bx(full)+C.BW*0.6,y0=R.py0-10,y1=(R.panels?R.my1:R.py1)+6;x.save();x.fillStyle='rgba(248,244,234,0.94)';x.fillRect(X,y0,R.x1-X+4,y1-y0);x.beginPath();x.rect(X,y0,R.x1-X+4,y1-y0);x.clip();x.strokeStyle='rgba(31,35,64,.2)';x.lineWidth=2;for(let k=-900;k<1400;k+=26){x.beginPath();x.moveTo(X+k,y0);x.lineTo(X+k-560,y1);x.stroke()}x.restore();
+    x.save();x.strokeStyle=INK;x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(X,y0);x.lineTo(X,y1);x.stroke();x.restore();
+    if(R.x1-X>200){x.fillStyle='#F8F4EA';x.fillRect((X+R.x1)/2-125,(R.py0+R.py1)/2-32,250,46);x.fillStyle='#777';x.font='italic 30px CV';x.textAlign='center';x.fillText('future candles hidden',(X+R.x1)/2,(R.py0+R.py1)/2);x.textAlign='left'}}
+}
+function legend(X,Y,focus,cyan){const L=[['e5','5 EMA',EC.e5],['e8','8 EMA',EC.e8],['e13','13 EMA',EC.e13],['e24','24 EMA',EC.e24],['e110','110 EMA',EC.e110],['e250','250 EMA','#fff'],['vwap','Futures VWAP',PINK]];if(cyan)L.push(['cyan','Session VWAP',CYAN]);
+  let y=Y;x.font='24px PH';L.forEach(([k,n,c])=>{x.save();x.globalAlpha=(!focus||focus.includes(k))?1:.35;x.strokeStyle=k==='e250'?'#9A9A9A':c;x.lineWidth=k==='e250'?8:5;x.beginPath();x.moveTo(X,y);x.lineTo(X+50,y);x.stroke();if(k==='e250'){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(X+1,y);x.lineTo(X+49,y);x.stroke()}x.fillStyle=INK;x.fillText(n,X+64,y+8);x.restore();y+=40})}
+function disclaim(y){x.fillStyle='#999';x.font='19px PH';x.fillText('Synthetic teaching example. Not a real chart. Not a trade signal.',110,y)}
+function circ(cx,cy,r,p,col=RED){if(p<=0)return;x.save();x.strokeStyle=col;x.lineWidth=4;x.beginPath();for(let k=0;k<=60*p;k++){const an=-2.2+k/60*Math.PI*2.15,q=r*(1+0.06*Math.sin(k*.4));const X=cx+q*Math.cos(an)*1.15,Y=cy+q*Math.sin(an);k?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.restore()}
+function note(t,X,Y,p,col=RED,size=34,ang=-0.03,align='left'){if(p<=0)return;x.save();x.globalAlpha=clamp(p*2,0,1);x.translate(X,Y);x.rotate(ang);x.fillStyle=col;x.textAlign=align;x.font=`700 ${size}px CV`;String(t).split('\n').forEach((s,i)=>x.fillText(s,0,i*size*1.05));x.restore()}
+function arrow(x1,y1,x2,y2,p,col=RED){if(p<=0)return;const X=x1+(x2-x1)*p,Y=y1+(y2-y1)*p;x.save();x.strokeStyle=col;x.lineWidth=3.5;x.beginPath();x.moveTo(x1,y1);x.quadraticCurveTo((x1+X)/2+20,(y1+Y)/2-20,X,Y);x.stroke();if(p>.95){const an=Math.atan2(Y-y1,X-x1);x.beginPath();x.moveTo(X,Y);x.lineTo(X-16*Math.cos(an-.5),Y-16*Math.sin(an-.5));x.moveTo(X,Y);x.lineTo(X-16*Math.cos(an+.5),Y-16*Math.sin(an+.5));x.stroke()}x.restore()}
+function sticky(lines,X,Y,W,H,p,ang=0.03,col='#FFDD45'){if(p<=0)return;const e=ease(p/0.6);x.save();x.translate(X+W/2,Y+H/2);x.rotate(ang);x.scale(1.2-0.2*e,1.2-0.2*e);x.globalAlpha=clamp(p*3,0,1);
+  x.shadowColor='rgba(0,0,0,.2)';x.shadowBlur=12;x.shadowOffsetY=5;x.fillStyle=col;x.fillRect(-W/2,-H/2,W,H);x.shadowColor='transparent';x.fillStyle=INK;let y=-H/2+44;lines.forEach(([t,f])=>{x.font=f;x.fillText(t,-W/2+22,y);y+=parseInt(f.match(/(\d+)px/)[1])*1.18});x.restore()}
+function card(X,Y,W,H,p,top){if(p<=0)return false;x.save();x.globalAlpha=p;x.translate(0,(1-p)*24);x.fillStyle='#fff';rr(X,Y,W,H,18);x.fill();x.strokeStyle=INK;x.lineWidth=3;x.stroke();if(top){x.fillStyle=top;x.fillRect(X+2,Y+2,W-4,12)}x.restore();return true}
+function scene(t){const s=SC.scenes.find(s=>t>=s[1]&&t<s[2])||SC.scenes[SC.scenes.length-1];return {id:s[0],u:t-s[1],D:s[2]-s[1]}}
+// closing scene used at the end of every lesson
+function closing(u,next){header('');const p=ease(u/0.6);x.save();x.globalAlpha=p;
+  x.fillStyle=INK;x.font='84px PM';x.textAlign='center';x.fillText('THANKS FOR WATCHING',960,330);
+  x.fillStyle='#FFDD45';rr(560,380,800,96,14);x.fill();x.fillStyle=INK;x.font='46px PM';x.fillText('SUBSCRIBE',960,446);
+  x.fillStyle=BLU;x.font='700 44px CV';x.fillText('One lesson at a time. Practice each one before moving on.',960,540);
+  if(next){x.fillStyle=RED;x.font='30px PH';x.fillText('NEXT LESSON',960,640);x.fillStyle=INK;x.font='46px PM';x.fillText(next,960,700)}
+  x.fillStyle='#777';x.font='28px PH';x.fillText('Educational content only. Not financial advice. Trading involves risk of loss.',960,820);
+  x.fillStyle='#8B8B8B';x.font='italic 36px CV';x.fillText('@TheFinancialLesson',960,880);x.textAlign='left';x.restore()}

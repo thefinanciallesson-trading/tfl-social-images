@@ -1,0 +1,67 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PM;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PermanentMarker-Regular.ttf)}
+@font-face{font-family:CV;src:url("file:///home/claude/tfl-social-images/tools/trading_nb/fonts/Caveat%5Bwght%5D.ttf");font-weight:400 700}
+@font-face{font-family:PH;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PatrickHand-Regular.ttf)}
+html,body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="2560" height="1440"></canvas>
+<script>const DATA=__DATA__, SC=__SCRIPT__; window.DUR=SC.dur; const HEAD='RAINBOW MOMENTUM METHOD  ·  LESSON 1';</script>
+<script src="file:///home/claude/rmm/build/engine.js"></script>
+<script>
+const REV=DATA.rev, CONT=DATA.cont, CHOP=DATA.chop;
+const big=mkChart(REV,{x0:150,x1:1390,py0:250,py1:560,ry0:600,ry1:690,my0:725,my1:810,panels:true,keys:['e110','e250']});
+const lp=mkChart(REV,{x0:130,x1:880,py0:330,py1:690,keys:[]});
+const rv=mkChart(REV,{x0:140,x1:880,py0:330,py1:700,keys:[]});
+const ct=mkChart(CONT,{x0:1040,x1:1780,py0:330,py1:700,keys:[]});
+const ch=mkChart(CHOP,{x0:1060,x1:1780,py0:380,py1:700,keys:[],pad:0.6});
+function draw(t){base();const S=scene(t),u=S.u,Dd=S.D;
+  if(S.id===1){header('');const p=ease(u/0.8);x.save();x.globalAlpha=p;
+    x.fillStyle=RED;x.font='34px PH';x.fillText('LESSON 1 · THE BIG PICTURE',112,250);
+    x.fillStyle=INK;x.font='86px PM';x.fillText('THE RAINBOW',110,360);const w=x.measureText('MOMENTUM METHOD').width;x.fillStyle='#FFDD45';x.save();x.translate(100,395);x.rotate(-0.01);x.fillRect(0,0,w+40,108);x.restore();x.fillStyle=INK;x.fillText('MOMENTUM METHOD',120,475);
+    x.fillStyle=BLU;x.font='700 48px CV';x.fillText('Built from the ground up, one piece at a time',115,575);x.restore();
+    x.save();x.globalAlpha=clamp((u-1)/1,0,1);x.translate(1180,120);x.scale(.55,.55);x.translate(-560,0);
+    chart(mkChart(REV,{x0:560,x1:1800,py0:250,py1:900,keys:[]}),36+clamp((u-1)/5,0,1)*39,null,{from:36,keys:['e24','e13','e8','e5'],scale:1.6,noaxis:true});x.restore();
+  }
+  else if(S.id===2){header('WHAT IT IS');title('SIX EMAS, ONE RAINBOW');
+    chart(big,20+ease(u/(Dd*.5))*55,null,{grow:true});legend(1460,280);
+    const q=clamp((u-Dd*0.62)/0.6,0,1);
+    sticky([['READ THE RAINBOW','30px PM'],['· stacked (order)','29px PH'],['· sloped','29px PH'],['· spread out','29px PH']],1455,600,330,200,q,0.04);
+    disclaim(860);
+  }
+  else if(S.id===3){header('TWO KINDS OF OPPORTUNITY');title('WHAT IT LOOKS FOR');
+    const p1=ease((u-0.6)/0.6),p2=ease((u-Dd*0.52)/0.6);
+    if(card(110,250,820,520,p1,RED)){x.save();x.globalAlpha=p1;x.fillStyle=INK;x.font='40px PM';x.fillText('1  REVERSAL',140,310);chart(rv,clamp(10+(u-1)/(Dd*.4)*50,0,60),null,{keys:['e24','e13','e8','e5'],grow:true});
+      note('a big move...',rv.bx(6),rv.py(REV.l[22])+30,clamp((u-2)/0.6,0,1),RED,32);note('...then a new\ndirection develops',rv.bx(28),rv.py(100.9),clamp((u-Dd*.35)/0.6,0,1),GRN,32);x.restore()}
+    if(card(990,250,820,520,p2,GRN)){x.save();x.globalAlpha=p2;x.fillStyle=INK;x.font='40px PM';x.fillText('2  CONTINUATION',1020,310);const s2=clamp((u-Dd*.52)/(Dd*.38)*CONT.c.length,0,CONT.c.length-1);
+      chart(ct,s2,null,{keys:['e24','e13','e8','e5'],grow:true});note('pullback',ct.bx(25),ct.py(CONT.l[27])+50,clamp((u-Dd*.75)/0.6,0,1),RED,32);note('momentum returns',ct.bx(22),ct.py(CONT.h[40])-20,clamp((u-Dd*.86)/0.6,0,1),GRN,32,-0.03,'right');x.restore()}
+  }
+  else if(S.id===4){header('THE MOST IMPORTANT PART');title('PATIENCE');
+    const L=[['✗','catch every move',RED],['✗','call the exact top or bottom',RED],['✓','wait for the market to show it',GRN]];
+    L.forEach(([m,s,c],i)=>{const p=clamp((u-0.6-i*Dd*0.18)/0.4,0,1);if(p<=0)return;x.save();x.globalAlpha=p;x.fillStyle=c;x.font='54px PM';x.fillText(m,120,330+i*110);x.fillStyle=INK;x.font='44px PH';x.fillText(s,190,330+i*110);
+      if(c===RED){x.strokeStyle=RED;x.lineWidth=4;x.beginPath();x.moveTo(185,316+i*110);x.lineTo(190+x.measureText(s).width*p,316+i*110);x.stroke()}x.restore()});
+    const q=ease((u-Dd*0.6)/0.6);if(card(1010,260,800,520,q,'#999')){x.save();x.globalAlpha=q;x.fillStyle=INK;x.font='36px PM';x.fillText('CHOPPY + SQUEEZED',1040,320);chart(ch,CHOP.c.length-1,null,{keys:['e24','e13','e8','e5']});
+      note('lines tangled, candles overlapping = keep waiting',1040,745,clamp((u-Dd*0.7)/0.6,0,1),RED,30,0);x.restore()}
+  }
+  else if(S.id===5){header('THE FOUR STAGES');title('HOW A TRADE MOVES');
+    const lt=SC.lines.filter(l=>l.s===5),T=i=>lt[i].t0-SC.scenes.find(s=>s[0]===5)[1];
+    const sh=u<T(1)?30:u<T(2)?REV.red:u<T(3)?REV.black:u<T(4)?REV.wick+2:REV.exit;const prev=u<T(1)?30:u<T(2)?30:u<T(3)?REV.red:u<T(4)?REV.black:REV.wick+2;
+    const k=[0,1,2,3,4].reverse().find(i=>u>=T(i));const g=clamp((u-T(k))/1.4,0,1);
+    chart(big,prev+(sh-prev)*ease(g),k===1?['e5','vwap']:k===2?['e24','vwap','e5']:k===3?['e5','e8','e13','e24','e110','e250','vwap']:k===4?['e8']:null,{grow:true,orange:k>=3,hide:true});legend(1460,280);
+    const C=big,M=[[1,REV.red,'e5',RED,'1 momentum develops'],[2,REV.black,'e24','#111','2 direction confirms'],[3,62,null,GRN,'3 the trend holds'],[4,REV.exit,null,RED,'4 the exit']];
+    M.forEach(([n,b,key,col,lab])=>{if(k<n)return;const p=clamp((u-T(n)-1.4)/0.6,0,1);const Y=key?C.py((REV[key][b]+REV.vwap[b])/2):n===3?C.py(REV.h[b])-10:C.py(REV.c[b]);circ(C.bx(b),Y,24,p,col);
+      if(p>0){x.save();x.globalAlpha=p;const bxp=C.bx(b)+(n===2?34:-34),byp=Y+(n===3?-40:44);x.fillStyle=col;x.beginPath();x.arc(bxp,byp,19,0,7);x.fill();x.fillStyle='#fff';x.font='26px PM';x.textAlign='center';x.fillText(n,bxp,byp+9);x.textAlign='left';
+        const ly=590+(n-1)*58;x.fillStyle=col;x.beginPath();x.arc(1478,ly-10,19,0,7);x.fill();x.fillStyle='#fff';x.font='26px PM';x.textAlign='center';x.fillText(n,1478,ly-1);x.textAlign='left';x.fillStyle=INK;x.font='700 36px CV';x.fillText(lab.slice(2),1508,ly);x.restore()}});
+    disclaim(860);
+  }
+  else if(S.id===6){header('NOT A SIGNAL SYSTEM');title('A REASON TO LOOK CLOSER');
+    chart(big,REV.exit,null,{orange:true});legend(1460,280);
+    sticky([['NOT A BUY/SELL','34px PM'],['BUTTON','34px PM'],['Each stage is a reason','28px PH'],['to evaluate, in context.','28px PH']],1440,590,380,220,clamp((u-0.5)/1,0,1),0.04);disclaim(860);
+  }
+  else if(S.id===7){header('THE ROAD AHEAD');title('HOW THIS SERIES IS BUILT');
+    const P=[['PART 1','Reading the chart','candles, EMAs, VWAP,\nkey levels, RSI, MACD',EC.e5],['PART 2','Reading the market','look left, market\nconditions',EC.e8],['PART 3','Getting in','red cross, black\ncross, playbooks',EC.e13],['PART 4','Staying in & out','holding, warnings,\nthe orange exit','#111'],['PART 5','Putting it together','one full trade,\nhow to practice',EC.e110]];
+    P.forEach((q,i)=>{const p=ease((u-0.5-i*0.9)/0.6);const X=100+i*352;if(!card(X,260,330,400,p,q[3]))return;x.save();x.globalAlpha=p;x.fillStyle=RED;x.font='28px PH';x.fillText(q[0],X+22,318);x.fillStyle=INK;x.font='31px PM';wrap(q[1],X+22,368,290,38);x.font='28px PH';q[2].split('\n').forEach((s,j)=>x.fillText(s,X+22,470+j*36));
+      if(i<4)arrow(X+332,460,X+350,460,clamp((u-1-i*0.9)/0.3,0,1),INK);x.restore()});
+    note('Practice each lesson before moving to the next.',110,740,clamp((u-Dd*0.6)/0.6,0,1),BLU,44,0);
+  }
+  else if(S.id===8){const lt=SC.lines.filter(l=>l.s===8);const endT=lt[lt.length-1].t1-SC.scenes.find(s=>s[0]===8)[1];closing(u,'THE 5-MINUTE CANDLE')}
+  caption(t);
+}
+</script></body></html>
