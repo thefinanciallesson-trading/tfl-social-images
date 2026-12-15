@@ -1,0 +1,186 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PM;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PermanentMarker-Regular.ttf)}
+@font-face{font-family:CV;src:url("file:///home/claude/tfl-social-images/tools/trading_nb/fonts/Caveat%5Bwght%5D.ttf");font-weight:400 700}
+@font-face{font-family:PH;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PatrickHand-Regular.ttf)}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="c" width="2560" height="1440"></canvas><script>
+const D=__DATA__, SC=__SCRIPT__; window.DUR=SC.dur;
+const cv=document.getElementById('c'), x=cv.getContext('2d');
+const INK='#1F2340', RED='#C8423B', GRN='#1E8A43', BLU='#2747C9';
+const EC={e5:'#E53935',e8:'#FB8C00',e13:'#F2C200',e24:'#111111',e110:'#1E66D0',e250:'#FFFFFF'};
+const PINK='#EC4899';
+const N=D.c.length;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=t=>1-Math.pow(1-clamp(t,0,1),3);
+function rnd(i){return (Math.sin(i*12.9898)*43758.5453)%1}
+// ---------- paper ----------
+let paper=null;
+function makePaper(){
+  const p=document.createElement('canvas');p.width=2560;p.height=1440;const g=p.getContext('2d');g.scale(4/3,4/3);
+  // cork/kraft border
+  let gr=g.createLinearGradient(0,0,1920,1080);gr.addColorStop(0,'#A88E66');gr.addColorStop(1,'#8E7652');g.fillStyle=gr;g.fillRect(0,0,1920,1080);
+  for(let i=0;i<9000;i++){g.fillStyle=`rgba(${i%2?60:255},${i%2?40:240},${i%2?20:200},0.05)`;g.fillRect(Math.abs(rnd(i))*1920,Math.abs(rnd(i+7))*1080,2,2)}
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(40,44,1846,1014);
+  g.fillStyle='#F8F4EA';g.fillRect(30,30,1860,1020);
+  g.strokeStyle='#C9D6E6';g.lineWidth=2;for(let y=150;y<1040;y+=46){g.beginPath();g.moveTo(30,y);g.lineTo(1890,y);g.stroke()}
+  g.fillStyle='rgba(236,226,190,.85)';g.save();g.translate(790,30);g.rotate(-0.02);g.fillRect(-130,-22,260,50);g.restore();
+  paper=p;
+}
+function header(sec){
+  x.fillStyle='#8B8B8B';x.font='24px PH';x.textAlign='left';x.fillText('RAINBOW MOMENTUM  ·  FULL LESSON',90,92);
+  x.font='italic 32px CV';x.textAlign='right';x.fillText('@TheFinancialLesson',1830,92);x.textAlign='left';
+  if(sec){x.fillStyle=RED;x.font='26px PH';x.fillText(sec,90,126)}
+}
+function title(t,y=190,size=58){x.fillStyle=INK;x.font=`${size}px PM`;x.fillText(t,90,y)}
+function caption(t){
+  const L=SC.lines.find(l=>t>=l.t0&&t<l.t1+0.25); if(!L)return;
+  const a=clamp((t-L.t0)/0.25,0,1)*clamp((L.t1+0.25-t)/0.25,0,1);
+  x.save();x.globalAlpha=a;
+  x.fillStyle='#FFFFFF';rr(250,925,1420,105,16);x.fill();x.strokeStyle=INK;x.lineWidth=3;x.stroke();
+  x.fillStyle=INK;x.font='36px PH';wrap(L.tx,280,968,1360,42);x.restore();
+}
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function wrap(t,X,Y,W,LH){const w=t.split(' ');let line='',y=Y;for(const s of w){const tt=line?line+' '+s:s;if(x.measureText(tt).width>W){x.fillText(line,X,y);line=s;y+=LH}else line=tt}x.fillText(line,X,y)}
+// ---------- chart ----------
+const CH={x0:110,x1:1420,py0:262,py1:575,ry0:598,ry1:700,my0:718,my1:810};
+let lo=1e9,hi=-1e9;for(let i=0;i<N;i++){lo=Math.min(lo,D.l[i]);hi=Math.max(hi,D.h[i]);for(const k of['e110','e250'])if(D[k][i]){}}
+lo-=0.4;hi+=0.4;
+let mlo=1e9,mhi=-1e9;for(let i=0;i<N;i++){mlo=Math.min(mlo,D.macd[i],D.macds[i]);mhi=Math.max(mhi,D.macd[i],D.macds[i])}
+const bx=i=>CH.x0+30+(i+0.5)*((CH.x1-CH.x0-60)/N), BW=(CH.x1-CH.x0-60)/N;
+const py=v=>CH.py1-(v-lo)/(hi-lo)*(CH.py1-CH.py0);
+const ry=v=>CH.ry1-v/100*(CH.ry1-CH.ry0);
+const my=v=>CH.my1-(v-mlo)/(mhi-mlo)*(CH.my1-CH.my0);
+function line(key,f,upto,col,w,alpha=1,dash=null,from=0){
+  x.save();x.globalAlpha=alpha;x.strokeStyle=col;x.lineWidth=w;x.lineJoin='round';if(dash)x.setLineDash(dash);
+  x.beginPath();let st=false;for(let i=from;i<=upto;i++){const v=D[key][i];if(v==null)continue;const X=bx(i),Y=f(v);st?x.lineTo(X,Y):x.moveTo(X,Y);st=true}x.stroke();x.restore();
+}
+function chart(shown,focus,opts={}){
+  shown=Math.min(N-1,shown);const full=Math.floor(shown), frac=shown-full;
+  // frame
+  x.strokeStyle=INK;x.lineWidth=3;x.beginPath();x.moveTo(CH.x0,CH.py0-20);x.lineTo(CH.x0,CH.my1+8);x.lineTo(CH.x1,CH.my1+8);x.stroke();
+  x.strokeStyle='rgba(31,35,64,.35)';x.lineWidth=1.5;[CH.py1+12,CH.ry1+12].forEach(y=>{x.beginPath();x.moveTo(CH.x0,y);x.lineTo(CH.x1,y);x.stroke()});
+  x.fillStyle='#777';x.font='22px PH';x.fillText('Price · 5-minute',CH.x0+12,CH.py0-26);x.fillText('RSI 9',CH.x0+12,CH.ry0+16);x.fillText('MACD 8/21/5',CH.x0+12,CH.my0+16);
+  // rsi guides
+  [[69,RED,null],[50,'#888',[8,8]],[31,GRN,null]].forEach(([v,c,d])=>{x.save();x.strokeStyle=c;x.globalAlpha=.6;x.lineWidth=1.5;if(d)x.setLineDash(d);x.beginPath();x.moveTo(CH.x0+20,ry(v));x.lineTo(CH.x1-20,ry(v));x.stroke();x.restore();x.fillStyle=c;x.font='18px PH';x.fillText(v,CH.x1-14,ry(v)+6)});
+  x.save();x.strokeStyle='#888';x.setLineDash([8,8]);x.lineWidth=1.5;x.beginPath();x.moveTo(CH.x0+20,my(0));x.lineTo(CH.x1-20,my(0));x.stroke();x.restore();
+  const a=k=>(!focus||focus.includes(k))?1:0.28;
+  // EMAs (slow first)
+  for(const k of['e250','e110','e24','e13','e8','e5']){
+    if(k==='e250'){line(k,py,full,'#9A9A9A',6.5,a(k));line(k,py,full,'#FFFFFF',3.5,a(k))}
+    else line(k,py,full,EC[k],k==='e8'&&opts.orange?6:3.5,a(k));
+  }
+  line('vwap',py,full,PINK,4.5,a('vwap'));
+  // candles
+  for(let i=0;i<=full;i++){
+    const al=(i===full&&frac<1&&opts.grow)?Math.max(frac,0.15):1;
+    const up=D.c[i]>=D.o[i], X=bx(i), w=BW*0.62;
+    x.save();x.globalAlpha=al*(opts.dimc&&!opts.dimc.includes(i)?0.45:1);x.strokeStyle=up?GRN:RED;x.fillStyle=up?'#F8F4EA':RED;x.lineWidth=2.4;
+    x.beginPath();x.moveTo(X,py(D.h[i]));x.lineTo(X,py(Math.max(D.o[i],D.c[i])));x.moveTo(X,py(Math.min(D.o[i],D.c[i])));x.lineTo(X,py(D.l[i]));x.stroke();
+    const t=py(Math.max(D.o[i],D.c[i])),b=Math.max(py(Math.min(D.o[i],D.c[i])),t+2);x.fillRect(X-w/2,t,w,b-t);x.strokeRect(X-w/2,t,w,b-t);x.restore();
+  }
+  line('rsi',ry,full,'#7B3FBF',3,opts.rsiA??1);line('rsis',ry,full,'#D4A300',3,opts.rsiA??1);
+  line('macd',my,full,'#1E66D0',3,opts.macdA??1);line('macds',my,full,'#FB8C00',3,opts.macdA??1);
+  // hidden future
+  if(full<N-1&&!opts.nofuture){const X=bx(full)+BW*0.6;x.save();x.fillStyle='rgba(248,244,234,0.92)';x.fillRect(X,CH.py0-30,CH.x1-X+4,CH.my1-CH.py0+36);
+    x.beginPath();x.rect(X,CH.py0-30,CH.x1-X+4,CH.my1-CH.py0+36);x.clip();x.strokeStyle='rgba(31,35,64,.22)';x.lineWidth=2;for(let k=-900;k<1400;k+=26){x.beginPath();x.moveTo(X+k,CH.py0-30);x.lineTo(X+k-560,CH.my1+6);x.stroke()}
+    x.restore();
+    if(CH.x1-X>170){x.fillStyle='#8B8B8B';x.font='italic 30px CV';x.textAlign='center';x.fillStyle='#F8F4EA';x.fillRect((X+CH.x1)/2-120,(CH.py0+CH.py1)/2-30,240,46);x.fillStyle='#777';x.fillText('future candles hidden',(X+CH.x1)/2,(CH.py0+CH.py1)/2);x.textAlign='left'}
+    x.strokeStyle=INK;x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(X,CH.py0-30);x.lineTo(X,CH.my1+6);x.stroke();x.setLineDash([])}
+  legend(focus);
+  x.fillStyle='#999';x.font='19px PH';x.fillText('Synthetic teaching example. Not a real chart. Not a trade signal.',CH.x0+10,CH.my1+38);
+}
+function legend(focus){
+  const L=[['e5','5 EMA',EC.e5],['e8','8 EMA',EC.e8],['e13','13 EMA',EC.e13],['e24','24 EMA',EC.e24],['e110','110 EMA',EC.e110],['e250','250 EMA','#FFFFFF'],['vwap','Futures VWAP',PINK]];
+  let y=280;x.font='24px PH';
+  L.forEach(([k,n,c])=>{x.save();x.globalAlpha=(!focus||focus.includes(k))?1:.35;x.strokeStyle=k==='e250'?'#9A9A9A':c;x.lineWidth=k==='e250'?8:5;x.beginPath();x.moveTo(1460,y);x.lineTo(1510,y);x.stroke();if(k==='e250'){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(1461,y);x.lineTo(1509,y);x.stroke()}
+    x.fillStyle=INK;x.fillText(n,1524,y+8);x.restore();y+=40});
+}
+function circ(cx,cy,r,p,col=RED){if(p<=0)return;x.save();x.strokeStyle=col;x.lineWidth=4;x.beginPath();const a0=-2.2;for(let k=0;k<=60*p;k++){const a=a0+k/60*Math.PI*2.15, rr=r*(1+0.06*Math.sin(k*.4));const X=cx+rr*Math.cos(a)*1.15,Y=cy+rr*Math.sin(a);k?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.restore()}
+function note(t,X,Y,p,col=RED,size=34,ang=-0.03){if(p<=0)return;x.save();x.globalAlpha=clamp(p*2,0,1);x.translate(X,Y);x.rotate(ang);x.fillStyle=col;x.font=`700 ${size}px CV`;String(t).split('\n').forEach((s,i)=>x.fillText(s,0,i*size*1.05));x.restore()}
+function arrow(x1,y1,x2,y2,p,col=RED){if(p<=0)return;const X=x1+(x2-x1)*p,Y=y1+(y2-y1)*p;x.save();x.strokeStyle=col;x.lineWidth=3.5;x.beginPath();x.moveTo(x1,y1);x.quadraticCurveTo((x1+X)/2+20,(y1+Y)/2-20,X,Y);x.stroke();if(p>.95){const a=Math.atan2(Y-y1,X-x1);x.beginPath();x.moveTo(X,Y);x.lineTo(X-16*Math.cos(a-.5),Y-16*Math.sin(a-.5));x.moveTo(X,Y);x.lineTo(X-16*Math.cos(a+.5),Y-16*Math.sin(a+.5));x.stroke()}x.restore()}
+function sticky(lines,X,Y,W,H,p,ang=0.03,col='#FFDD45'){if(p<=0)return;const e=ease(p/0.6);x.save();x.translate(X+W/2,Y+H/2);x.rotate(ang);x.scale(1.2-0.2*e,1.2-0.2*e);x.globalAlpha=clamp(p*3,0,1);
+  x.shadowColor='rgba(0,0,0,.2)';x.shadowBlur=12;x.shadowOffsetY=5;x.fillStyle=col;x.fillRect(-W/2,-H/2,W,H);x.shadowColor='transparent';
+  x.fillStyle=INK;let y=-H/2+44;lines.forEach(([t,f])=>{x.font=f;x.fillText(t,-W/2+22,y);y+=parseInt(f.match(/(\d+)px/)[1])*1.18});x.restore()}
+function check(items,X,Y,t0,t,gap=52){items.forEach((s,i)=>{const p=clamp((t-(t0+i*1.6))/0.4,0,1);if(p<=0)return;x.save();x.globalAlpha=p;x.strokeStyle=INK;x.lineWidth=3;x.strokeRect(X,Y+i*gap-26,30,30);
+  x.strokeStyle=GRN;x.lineWidth=5;x.beginPath();x.moveTo(X+5,Y+i*gap-12);x.lineTo(X+13,Y+i*gap-2);x.lineTo(X+30,Y+i*gap-30);x.stroke();x.fillStyle=INK;x.font='30px PH';x.fillText(s,X+46,Y+i*gap);x.restore()})}
+// crossing point helpers
+function crossY(i,k){return py((D[k][i]+D.vwap[i])/2)}
+// ---------- scenes ----------
+function scene(t){const s=SC.scenes.find(s=>t>=s[1]&&t<s[2])||SC.scenes[SC.scenes.length-1];return {id:s[0],u:t-s[1],D:s[2]-s[1]}}
+function draw(t){
+  if(!paper)makePaper();
+  x.setTransform(1,0,0,1,0,0);x.drawImage(paper,0,0);x.setTransform(4/3,0,0,4/3,0,0);
+  const S=scene(t),u=S.u,Dd=S.D;
+  if(S.id===1){header('');
+    const p=ease(u/0.8);x.save();x.globalAlpha=p;
+    x.fillStyle=INK;x.font='92px PM';x.fillText('ONE TRADE,',110,330);
+    const w=x.measureText('START TO FINISH.').width;x.fillStyle='#FFDD45';x.save();x.translate(100,370);x.rotate(-0.01);x.fillRect(0,0,w+40,112);x.restore();x.fillStyle=INK;x.fillText('START TO FINISH.',120,452);
+    x.fillStyle=BLU;x.font='700 50px CV';x.fillText('The Rainbow Momentum Method, explained simply',115,545);x.restore();
+    // mini rainbow
+    const k=clamp((u-0.8)/4,0,1);const ss=Math.floor(44+k*31);
+    x.save();x.translate(1150,180);x.scale(.6,.6);x.translate(-560,-60);
+    for(const key of['e24','e13','e8','e5']){line(key,py,ss,EC[key],7,1,null,36)}line('vwap',py,ss,PINK,7,1,null,36);
+    for(let i=36;i<=ss;i++){const up=D.c[i]>=D.o[i],X=bx(i);x.strokeStyle=up?GRN:RED;x.fillStyle=up?'#F8F4EA':RED;x.lineWidth=4;x.beginPath();x.moveTo(X,py(D.h[i]));x.lineTo(X,py(D.l[i]));x.stroke();const tp=py(Math.max(D.o[i],D.c[i])),b=Math.max(py(Math.min(D.o[i],D.c[i])),tp+3);x.fillRect(X-BW*.3,tp,BW*.6,b-tp);x.strokeRect(X-BW*.3,tp,BW*.6,b-tp)}
+    x.restore();
+    note('momentum → confirmation → exit',1080,640,clamp((u-3)/1,0,1),RED,40);
+  }
+  else if(S.id===9){header('RECAP');title('THE PROGRESSION');
+    const C=[['1','RED 5 × VWAP','Momentum develops.','An early opportunity','to evaluate.',EC.e5],['2','BLACK 24 × VWAP','Direction confirms.','Later entry, or a reason','to stay in.','#111'],['3','CLOSES ABOVE ORANGE','The trend holds.','Rainbow organized,','RSI and MACD support.',EC.e8],['4','CLOSE BELOW ORANGE','The normal exit.','A completed 5-minute','close. Not a wick.',RED]];
+    C.forEach((c,i)=>{const p=ease((u-0.4-i*1.6)/0.6);if(p<=0)return;const X=100+i*440,Y=260;x.save();x.globalAlpha=p;x.translate(0,(1-p)*30);
+      x.fillStyle='#fff';rr(X,Y,400,330,18);x.fill();x.strokeStyle=INK;x.lineWidth=3;x.stroke();x.fillStyle=c[5];x.fillRect(X,Y,400,14);
+      x.fillStyle=INK;x.font='34px PM';x.fillText(c[0],X+24,Y+70);x.font='25px PM';x.fillText(c[1],X+62,Y+70);
+      x.fillStyle=RED;x.font='700 42px CV';x.fillText(c[2],X+24,Y+140);x.fillStyle=INK;x.font='30px PH';x.fillText(c[3],X+24,Y+200);x.fillText(c[4],X+24,Y+240);
+      if(i<3){arrow(X+405,Y+165,X+438,Y+165,clamp((u-1.6-i*1.6)/0.4,0,1),INK)}x.restore()});
+    const p2=clamp((u-7.5)/0.6,0,1);x.save();x.globalAlpha=p2;x.fillStyle='#FFDD45';rr(100,640,1720,80,14);x.fill();x.strokeStyle=INK;x.lineWidth=3;x.stroke();
+    x.fillStyle=INK;x.font='30px PM';x.fillText('A SEPARATE PROTECTIVE STOP IS ALWAYS IN PLACE.',130,692);x.font='30px PH';x.fillText('If it is hit first, the stop comes first.',1050,692);x.restore();
+    note('Synthetic teaching example. Education only. Not financial advice. Trading involves risk of loss.',100,800,clamp((u-8.5)/0.6,0,1),'#777',30,0);
+  }
+  else {
+    const sec={2:'LOOK LEFT',3:'STEP 1 · EARLY OPPORTUNITY',4:'STEP 2 · CONFIRMATION',5:'STEP 3 · HOLDING',6:'STEP 3 · HOLDING',7:'STEP 4 · WARNING SIGNS',8:'STEP 5 · THE EXIT'}[S.id];
+    const tt={2:'WHERE HAS PRICE BEEN?',3:'RED 5 EMA × PINK VWAP',4:'BLACK 24 EMA × PINK VWAP',5:'IS THERE A REASON TO STAY?',6:'WICK OR CLOSE?',7:'MOMENTUM FADING',8:'THE ORANGE CLOSE'}[S.id];
+    header(sec);title(tt,190,52);
+    const R=D.red,B=D.black,Wk=D.wick,E=D.exit;
+    if(S.id===2){const sh=4+ease(u/(Dd*0.55))*31;chart(sh,null,{grow:true});
+      note('a substantial move down',bx(12)+20,py(D.h[10])+10,clamp((u-Dd*0.35)/0.8,0,1));
+      arrow(bx(6),py(D.h[6])-20,bx(24),py(D.h[24])-30,clamp((u-Dd*0.35)/1,0,1));
+      note('selling slows,\nno new lows',bx(26),py(D.l[30])+70,clamp((u-Dd*0.72)/0.8,0,1),RED,32);
+    }
+    if(S.id===3){const sh=35+ease(u/3.2)*(R-35);chart(sh,['e5','vwap'],{grow:true});
+      const p=clamp((u-3.4)/0.8,0,1);circ(bx(R),crossY(R,'e5'),34,p);
+      note('early opportunity:\nevaluate, not automatic',bx(R)-330,crossY(R,'e5')-110,clamp((u-4)/0.8,0,1));
+      sticky([['IN CONTEXT','30px PM'],['· price structure','29px PH'],['· key levels','29px PH'],['· RSI and MACD','29px PH']],1455,580,330,210,clamp((u-Dd*0.62)/1,0,1),0.04);
+    }
+    if(S.id===4){const sh=R+ease(u/2.4)*(B-R);chart(sh,['e24','vwap','e5'],{grow:true});
+      circ(bx(R),crossY(R,'e5'),30,1,'rgba(200,66,59,.45)');
+      circ(bx(B),crossY(B,'e24'),34,clamp((u-2.6)/0.8,0,1));
+      note('stronger directional\nreference',bx(B)+50,crossY(B,'e24')+90,clamp((u-3.2)/0.8,0,1));
+      sticky([['NO NEED TO','30px PM'],['WAIT FOR BOTH','30px PM'],['red and black = different','26px PH'],['stages of development','26px PH']],1455,580,360,200,clamp((u-Dd*0.7)/1,0,1),0.04);
+    }
+    if(S.id===5){const sh=B+ease(u/(Dd*0.5))*(Wk-1-B);chart(sh,['e5','e8','e13','e24','e110','e250','vwap'],{grow:true,orange:true});
+      check(['closes above orange','Rainbow organized,','  sloping, spreading','RSI above 50, near 69','MACD above signal'],1455,600,Dd*0.3,u,46);
+      note('blue + white: possible\nobstacles, not targets',bx(40),py(D.e250[40])-70,clamp((u-Dd*0.78)/0.8,0,1),BLU,30);
+    }
+    if(S.id===6){chart(Wk+ (u>1.2?0:-1+u/1.2),['e8'],{grow:true,orange:true});
+      const p=clamp((u-1.6)/0.8,0,1);circ(bx(Wk),py(D.l[Wk])+4,30,p);
+      note('wick through orange',bx(Wk)-140,py(D.l[Wk])+110,clamp((u-2.2)/0.6,0,1));
+      circ(bx(Wk),py(D.c[Wk]),22,clamp((u-Dd*0.45)/0.8,0,1),GRN);
+      note('...but it CLOSED above.\nStill in.',bx(Wk)-560,py(D.c[Wk])-60,clamp((u-Dd*0.5)/0.6,0,1),GRN);
+      sticky([['THE EXIT LOOKS AT','28px PM'],['the completed','28px PH'],['candle close.','28px PH'],['Not the wick.','28px PH']],1455,580,330,200,clamp((u-Dd*0.7)/1,0,1),0.04);
+    }
+    if(S.id===7){const sh=Wk+ease(u/3.5)*(E-1-Wk);chart(sh,['e5','e8','e13'],{grow:true,orange:true});
+      const p=clamp((u-4)/0.8,0,1);
+      note('compressing, testing orange',bx(50),py(D.h[70])-50,p);
+      // RSI weaker peaks
+      const pk=[66,68,70];const q=clamp((u-Dd*0.42)/0.8,0,1);if(q>0){x.save();x.strokeStyle=RED;x.lineWidth=3.5;x.setLineDash([8,6]);x.beginPath();x.moveTo(bx(66),ry(D.rsi[66])-8);x.lineTo(bx(66)+(bx(72)-bx(66))*q,ry(D.rsi[66])-8+(ry(D.rsi[72])-ry(D.rsi[66]))*q);x.stroke();x.restore()}
+      note('weaker RSI peaks',bx(46),ry(80),q,RED,30);
+      circ(bx(71),my(D.macd[71]),22,clamp((u-Dd*0.55)/0.8,0,1));note('MACD below signal',bx(52),my(D.macd[71])+12,clamp((u-Dd*0.6)/0.6,0,1),RED,30);
+      sticky([['WARNINGS,','30px PM'],['NOT THE EXIT','30px PM'],['pay closer attention','27px PH']],1455,580,330,160,clamp((u-Dd*0.75)/1,0,1),0.04);
+    }
+    if(S.id===8){chart(E-1+ease(u/1.6),['e8'],{grow:true,orange:true,nofuture:u>1.6});
+      circ(bx(E),py(D.c[E]),30,clamp((u-2)/0.8,0,1));
+      note('completed close\nbelow orange = exit',bx(E)-250,py(D.c[E])+120,clamp((u-2.6)/0.6,0,1));
+      sticky([['PROTECTIVE STOP','28px PM'],['always separate.','28px PH'],['Hit first? The stop','28px PH'],['comes first.','28px PH']],1455,580,340,220,clamp((u-Dd*0.55)/1,0,1),0.04,'#FFE9A8');
+    }
+  }
+  caption(t);
+}
+</script></body></html>
