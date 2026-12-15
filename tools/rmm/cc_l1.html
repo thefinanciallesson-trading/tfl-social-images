@@ -79,9 +79,9 @@ function draw(t){
     B.forEach((b,i)=>{const p=clamp((u-(3+i*2))/0.4,0,1);if(p<=0)return;x.save();x.globalAlpha=p;b.forEach((ln2,j)=>rich(ln2,150,1250+i*122+j*52,43));x.restore()});
     x.restore();x.restore();
     // sticky
-    const sp=clamp((u-1)/0.25,0,1);if(sp>0){const e=sp*sp;x.save();x.translate(905-110*(1-e),1630-130*(1-e));x.rotate(0.05*(1-e)+0.03);x.scale(1.28-0.28*e,1.28-0.28*e);x.globalAlpha=.35+.65*Math.min(1,sp*1.6);
+    const sp=clamp((u-1)/0.25,0,1);if(sp>0){const e=sp*sp;x.save();x.translate(905-110*(1-e),1690-130*(1-e));x.rotate(0.05*(1-e)+0.03);x.scale(1.28-0.28*e,1.28-0.28*e);x.globalAlpha=.35+.65*Math.min(1,sp*1.6);
       x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=10;x.shadowOffsetY=4;x.fillStyle='#FFE16A';x.fillRect(-125,-75,250,150);x.shadowColor='transparent';x.fillStyle=INK;x.font='30px PH';x.fillText('Illustration only.',-105,-25);x.fillText('Not a real chart.',-105,10);x.fillText('Not advice!',-105,45);x.restore()}
-    const cp=clamp((u-9)/0.5,0,1);if(cp>0){x.save();x.globalAlpha=cp;x.fillStyle='#2A2418';x.font='44px PM';x.fillText('RAINBOW MOMENTUM',70,1660);x.fillText('METHOD · LESSON 1',70,1716);x.fillText('FULL LESSON ON THE CHANNEL.',70,1772);x.font='32px PH';x.fillStyle='#4A4030';x.fillText('Follow for one lesson a day ✎',70,1830);x.restore()}
+    const cp=clamp((u-9)/0.5,0,1);if(cp>0){x.save();x.globalAlpha=cp;x.fillStyle='#2A2418';x.font='34px PM';x.fillText('WANT THE FULL RAINBOW',70,1740);x.fillText('MOMENTUM METHOD SERIES?',70,1782);x.fillText('FOLLOW @THEFINANCIALLESSON.',70,1824);x.font='28px PH';x.fillStyle='#4A4030';x.fillText('One lesson at a time ✎',70,1866);x.restore()}
   }
 }
 </script></body></html>
