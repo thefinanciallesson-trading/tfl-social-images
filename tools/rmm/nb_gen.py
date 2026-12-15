@@ -1,7 +1,9 @@
 import sys, os, importlib.util
 spec = importlib.util.spec_from_file_location('mk', '/home/claude/tfl-social-images/tools/trading_nb/make.py'); mk = importlib.util.module_from_spec(spec); spec.loader.exec_module(mk)
 mk.TPL = mk.TPL.replace('.margin{display:none}', '.margin{position:absolute;left:108px;top:0;bottom:0;width:3px;background:#E8A0A0}')
-def row(mark, mc, h, p): return f'<div class="blk step"><div class="num" style="color:{mc};font-size:34px">{mark}</div><div><div class="h">{h}</div><div class="p">{p}</div></div></div>'
+import nb_vis as V
+def row(svg, mc, h, p): return (f'<div class="blk"><div style="display:flex;gap:26px;align-items:center"><div style="flex:0 0 222px;height:138px;background:#fff;border:3px solid #1F2340;border-radius:12px;overflow:hidden;box-shadow:3px 4px 0 rgba(31,35,64,.15)">{svg}</div>'
+    f'<div><div style="font-family:PM;font-size:34px;color:{mc};line-height:1.1">{h}</div><div style="font-family:PH;font-size:29px;color:#1F2340;line-height:1.2;margin-top:4px">{p}</div></div></div></div>')
 def build(cfg, name):
     def blocks(_):
         col = [f'<div class="blk kick">{cfg["kick"]}</div>', f'<div class="blk"><div class="t1">{cfg["t1"]}</div><div class="t2">{cfg["t2"]}</div></div>']
@@ -23,26 +25,31 @@ def build(cfg, name):
     if len(sys.argv) > 1 and sys.argv[1] == 'render': mk.animate(dd, nl, f'/home/claude/rmm/out/{name}.mp4')
 R, G, B, I = '#C8423B', '#1E8A43', '#2747C9', '#1F2340'
 CF = {
+ 'RMM_L01_Notebook': dict(kick='Lesson 1 · one more thing', t1='WHAT THIS', t2='METHOD IS NOT', rows=[
+   (V.notsignal(), R, 'A SIGNAL SERVICE', 'No automatic buttons. Every stage is evaluated in context.'),
+   (V.toppick(), R, 'TOP AND BOTTOM PICKING', 'You wait for the market to show a new direction developing.'),
+   (V.ribbon('squeeze'), R, 'TRADING EVERY MOVE', 'Choppy, squeezed Rainbow? Sitting out is part of the method.')],
+   tip=('WHAT IT IS', 'A patient way to read momentum: develop → confirm → hold → exit.')),
  'RMM_L02_Notebook': dict(kick='Lesson 2 · one more thing', t1='WHAT WICKS', t2='CAN TELL YOU', rows=[
-   ('↑', R, 'LONG UPPER WICK', 'Price pushed higher, then got pushed back down before the close.'),
-   ('↓', G, 'LONG LOWER WICK', 'Price dropped, then got pulled back up before the close.'),
-   ('↕', B, 'BIG WICKS, SMALL BODY', 'A tug-of-war. Neither side won those 5 minutes.')],
+   (V.wick('upper'), R, 'LONG UPPER WICK', 'Price pushed higher, then got pushed back down before the close.'),
+   (V.wick('lower'), G, 'LONG LOWER WICK', 'Price dropped, then got pulled back up before the close.'),
+   (V.wick('doji'), B, 'BIG WICKS, SMALL BODY', 'A tug-of-war. Neither side won those 5 minutes.')],
    tip=('ONE CANDLE = ONE CLUE', 'Read it with the candles around it, and always wait for the close.')),
  'RMM_L03_Notebook': dict(kick='Lesson 3 · one more thing', t1='WHY FAST LINES', t2='WHIPSAW', rows=[
-   ('1', R, 'EARLY', 'The red 5 reacts first, so it catches turns sooner.'),
-   ('2', R, 'NOISY', 'It also reacts to small wiggles, so it flips more in a choppy market.'),
-   ('3', '#B08A00', 'SMOOTHER = LATER', 'The yellow 13 filters noise, but turns later.')],
+   (V.speed('early'), R, 'EARLY', 'The red 5 reacts first, so it catches turns sooner.'),
+   (V.speed('noisy'), R, 'NOISY', 'It also follows small wiggles, so it flips more in chop.'),
+   (V.speed('smooth'), '#B08A00', 'SMOOTHER = LATER', 'The yellow 13 filters noise, but turns later.')],
    tip=('THE TRADE-OFF', 'Speed vs. noise. That is why every fast-line move needs context.')),
  'RMM_L04_Notebook': dict(kick='Lesson 4 · one more thing', t1='SLOW LINES =', t2='BACKGROUND', rows=[
-   ('▲', G, 'ABOVE BLUE AND WHITE', 'The broader background has been supportive.'),
-   ('◆', B, 'BETWEEN THEM', 'A mixed background. Pay extra attention.'),
-   ('▼', R, 'BELOW BLUE AND WHITE', 'The broader background has been weak, even if the fast lines bounce.')],
+   (V.bg('above'), G, 'ABOVE BLUE AND WHITE', 'The broader background has been supportive.'),
+   (V.bg('between'), B, 'BETWEEN THEM', 'A mixed background. Pay extra attention.'),
+   (V.bg('below'), R, 'BELOW BLUE AND WHITE', 'A weak background, even if the fast lines bounce.')],
    tip=('BACKGROUND, NOT A SIGNAL', 'Blue and white set the scene. They do not tell you when to act.')),
  'RMM_L05_Notebook': dict(kick='Lesson 5 · one more thing', t1='A RAINBOW', t2='FLATTENS FIRST', rows=[
-   ('1', G, 'SPREAD', 'Lines fanned out and sloping. Momentum is healthy.'),
-   ('2', '#B08A00', 'SLOPE FADES', 'The lines start to flatten.'),
-   ('3', R, 'SQUEEZE', 'Lines tangle. RSI near 50, MACD flat near zero.'),
-   ('4', I, 'ORDER MAY FLIP', 'If a new direction develops, the stack turns over.')],
-   tip=('NOT EVERY SQUEEZE FLIPS', 'Sometimes the trend resumes. A squeeze is a reason to watch closely.')),
+   (V.ribbon('spread'), G, '1 · SPREAD', 'Fanned out and sloping. Momentum is healthy.'),
+   (V.ribbon('flat'), '#B08A00', '2 · SLOPE FADES', 'The lines flatten and draw closer.'),
+   (V.ribbon('squeeze'), R, '3 · SQUEEZE', 'Lines tangle. RSI near 50, MACD flat.'),
+   (V.ribbon('flip'), I, '4 · ORDER MAY FLIP', 'If a new direction develops, the stack turns over.')],
+   tip=('NOT EVERY SQUEEZE FLIPS', 'Sometimes the trend resumes. A squeeze means watch closely.')),
 }
 for name, cfg in CF.items(): build(cfg, name)
