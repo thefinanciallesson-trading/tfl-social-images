@@ -21,7 +21,8 @@ function wrap(t,X,Y,W,LH){const w=t.split(' ');let line='',y=Y;for(const s of w)
 function caption(t){const L=SC.lines.find(l=>t>=l.t0&&t<l.t1+0.25);if(!L)return;const a=clamp((t-L.t0)/0.25,0,1)*clamp((L.t1+0.25-t)/0.25,0,1);
   x.save();x.globalAlpha=a;x.fillStyle='#FFFFFF';rr(250,925,1420,105,16);x.fill();x.strokeStyle=INK;x.lineWidth=3;x.stroke();x.fillStyle=INK;x.font='36px PH';wrap(L.tx,280,968,1360,42);x.restore()}
 // ---- chart ----
-function mkChart(D,R){if(R.panels&&R.x1-R.x0>1000&&R.std!==false){R=Object.assign({},R,{py0:222,py1:470,ry0:525,ry1:665,my0:720,my1:865})}const N=D.c.length;let lo=1e9,hi=-1e9;for(let i=0;i<N;i++){lo=Math.min(lo,D.l[i]);hi=Math.max(hi,D.h[i]);for(const k of R.keys||[]){if(D[k][i]!=null){lo=Math.min(lo,D[k][i]);hi=Math.max(hi,D[k][i])}}}
+function addCyan(D,anchor){if(D.cy)return;const N=D.c.length,a=anchor??Math.floor(N*0.35);D.cy=[];let sm=0;for(let i=0;i<N;i++){if(i<a){D.cy.push(null)}else{sm+=D.c[i];D.cy.push(sm/(i-a+1))}}D.cyA=a}
+function mkChart(D,R){if(R.cy!==false&&!D.cyL&&!D.cyN)addCyan(D,R.cyA);if(R.panels&&R.x1-R.x0>1000&&R.std!==false){R=Object.assign({},R,{py0:222,py1:470,ry0:525,ry1:665,my0:720,my1:865})}const N=D.c.length;let lo=1e9,hi=-1e9;for(let i=0;i<N;i++){lo=Math.min(lo,D.l[i]);hi=Math.max(hi,D.h[i]);for(const k of [...(R.keys||[]),...((R.keys||[]).includes('vwap')&&D.cy?['cy']:[])]){if(D[k]&&D[k][i]!=null){lo=Math.min(lo,D[k][i]);hi=Math.max(hi,D[k][i])}}}
   const pad=(hi-lo)*(R.pad??0.08);lo-=pad;hi+=pad;let mlo=1e9,mhi=-1e9;for(let i=0;i<N;i++){mlo=Math.min(mlo,D.macd[i],D.macds[i]);mhi=Math.max(mhi,D.macd[i],D.macds[i])}mlo=Math.min(mlo,0);mhi=Math.max(mhi,0);const mp=(mhi-mlo)*.15;mlo-=mp;mhi+=mp;if(R.mr){mlo=-R.mr;mhi=R.mr}
   const W=(R.x1-R.x0-50)/N;return {D,R,N,BW:W,bx:i=>R.x0+25+(i+.5)*W,py:v=>R.py1-(v-lo)/(hi-lo)*(R.py1-R.py0),ry:v=>R.ry1-(clamp(v,4,96)-4)/92*(R.ry1-R.ry0),my:v=>R.my1-(v-mlo)/(mhi-mlo)*(R.my1-R.my0)}}
 function cline(C,key,f,upto,col,w,alpha=1,from=0){const D=C.D;x.save();x.globalAlpha=alpha;x.strokeStyle=col;x.lineWidth=w;x.lineJoin='round';x.beginPath();let st=false;for(let i=from;i<=upto;i++){const v=D[key][i];if(v==null)continue;const X=C.bx(i),Y=f(v);st?x.lineTo(X,Y):x.moveTo(X,Y);st=true}x.stroke();x.restore()}
@@ -36,19 +37,25 @@ function chart(C,shown,focus,o={}){const D=C.D,R=C.R,N=C.N;shown=Math.min(N-1,sh
   x.save();x.beginPath();x.rect(R.x0+2,R.py0-14,R.x1-R.x0+20,R.py1-R.py0+24);x.clip();
   const ks=o.keys||['e250','e110','e24','e13','e8','e5'];
   for(const k of ks){if(k==='e250'){cline(C,k,C.py,full,'#9A9A9A',6.5*s,a(k),from);cline(C,k,C.py,full,'#FFFFFF',3.5*s,a(k),from)}else cline(C,k,C.py,full,EC[k],(k==='e8'&&o.orange?6:3.5)*s,a(k),from)}
-  if(o.vwap!==false)cline(C,'vwap',C.py,full,PINK,4.5*s,a('vwap'),from);
+  if(o.vwap!==false){cline(C,'vwap',C.py,full,PINK,4.5*s,a('vwap'),from);if(D.cy&&o.cy!==false)cline(C,'cy',C.py,full,CYAN,4*s,a('cy')<1&&a('vwap')===1?1:a('cy'),from)}
   for(let i=from;i<=full;i++){const al=(i===full&&fr<1&&o.grow)?Math.max(fr,0.15):1;const up=D.c[i]>=D.o[i],X=C.bx(i),w=C.BW*0.62;
     x.save();x.globalAlpha=al;x.strokeStyle=up?GRN:RED;x.fillStyle=up?'#F8F4EA':RED;x.lineWidth=2.4*s;
     x.beginPath();x.moveTo(X,C.py(D.h[i]));x.lineTo(X,C.py(Math.max(D.o[i],D.c[i])));x.moveTo(X,C.py(Math.min(D.o[i],D.c[i])));x.lineTo(X,C.py(D.l[i]));x.stroke();
     const t=C.py(Math.max(D.o[i],D.c[i])),b=Math.max(C.py(Math.min(D.o[i],D.c[i])),t+2);x.fillRect(X-w/2,t,w,b-t);x.strokeRect(X-w/2,t,w,b-t);x.restore()}
   x.restore();
+  if(o.vwap!==false&&!o.noaxis&&o.labels!==false)vwapLabels(C,full,o,a);
   if(R.panels){cline(C,'rsi',C.ry,full,'#7B3FBF',4,o.rsiA??1,from);cline(C,'rsis',C.ry,full,'#D4A300',3.5,o.rsiA??1,from);cline(C,'macd',C.my,full,'#1E66D0',4,o.macdA??1,from);cline(C,'macds',C.my,full,'#FB8C00',3.5,o.macdA??1,from)}
   if(o.hide&&full<N-1){const X=C.bx(full)+C.BW*0.6,y0=R.py0-10,y1=(R.panels?R.my1:R.py1)+6;x.save();x.fillStyle='rgba(248,244,234,0.94)';x.fillRect(X,y0,R.x1-X+4,y1-y0);x.beginPath();x.rect(X,y0,R.x1-X+4,y1-y0);x.clip();x.strokeStyle='rgba(31,35,64,.2)';x.lineWidth=2;for(let k=-900;k<1400;k+=26){x.beginPath();x.moveTo(X+k,y0);x.lineTo(X+k-560,y1);x.stroke()}x.restore();
     x.save();x.strokeStyle=INK;x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(X,y0);x.lineTo(X,y1);x.stroke();x.restore();
     if(R.x1-X>200){x.fillStyle='#F8F4EA';x.fillRect((X+R.x1)/2-125,(R.py0+R.py1)/2-32,250,46);x.fillStyle='#777';x.font='italic 30px CV';x.textAlign='center';x.fillText('future candles hidden',(X+R.x1)/2,(R.py0+R.py1)/2);x.textAlign='left'}}
 }
-function legend(X,Y,focus,cyan){const L=[['e5','5 EMA',EC.e5],['e8','8 EMA',EC.e8],['e13','13 EMA',EC.e13],['e24','24 EMA',EC.e24],['e110','110 EMA',EC.e110],['e250','250 EMA','#fff'],['vwap','Futures VWAP',PINK]];if(cyan)L.push(['cyan','Session VWAP',CYAN]);
-  let y=Y;x.font='24px PH';L.forEach(([k,n,c])=>{x.save();x.globalAlpha=(!focus||focus.includes(k))?1:.35;x.strokeStyle=k==='e250'?'#9A9A9A':c;x.lineWidth=k==='e250'?8:5;x.beginPath();x.moveTo(X,y);x.lineTo(X+50,y);x.stroke();if(k==='e250'){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(X+1,y);x.lineTo(X+49,y);x.stroke()}x.fillStyle=INK;x.fillText(n,X+64,y+8);x.restore();y+=40})}
+function pill(t,X,Y,bg,fg,al){x.save();x.globalAlpha=al;x.font='21px PM';const w=x.measureText(t).width;x.fillStyle=bg;rr(X,Y-15,w+16,30,7);x.fill();x.fillStyle=fg;x.fillText(t,X+8,Y+8);x.restore()}
+function vwapLabels(C,full,o,a){const D=C.D,R=C.R,L=[];const clampY=y=>Math.max(R.py0,Math.min(R.py1,y));
+  if(D.vwap[full]!=null)L.push({t:'FUTURES VWAP',y:clampY(C.py(D.vwap[full])),bg:PINK,al:a('vwap')});
+  if(D.cy&&o.cy!==false&&D.cy[full]!=null)L.push({t:(o.cyName||'NY')+' VWAP',y:clampY(C.py(D.cy[full])),bg:CYAN,al:Math.max(a('vwap'),a('cy'))});
+  L.sort((p,q)=>p.y-q.y);for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<34)L[i].y=L[i-1].y+34;L.forEach(l=>pill(l.t,R.x1+6,l.y,l.bg,'#fff',Math.max(.35,l.al)))}
+function legend(X,Y,focus,cyan){if(X===1460)X=1600;cyan=true;const L=[['e5','5 EMA',EC.e5],['e8','8 EMA',EC.e8],['e13','13 EMA',EC.e13],['e24','24 EMA',EC.e24],['e110','110 EMA',EC.e110],['e250','250 EMA','#fff'],['vwap','Futures VWAP',PINK]];if(cyan)L.push(['cy','Session VWAP',CYAN]);
+  let y=Y;x.font='24px PH';L.forEach(([k,n,c])=>{x.save();x.globalAlpha=(!focus||focus.includes(k))?1:.35;x.strokeStyle=k==='e250'?'#9A9A9A':c;x.lineWidth=k==='e250'?8:5;x.beginPath();x.moveTo(X,y);x.lineTo(X+50,y);x.stroke();if(k==='e250'){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(X+1,y);x.lineTo(X+49,y);x.stroke()}x.fillStyle=INK;x.fillText(n,X+64,y+8);x.restore();y+=36})}
 function disclaim(y){x.fillStyle='#999';x.font='20px PH';x.textAlign='right';x.fillText('Synthetic teaching example. Not a real chart. Not a trade signal.',1830,126);x.textAlign='left'}
 function circ(cx,cy,r,p,col=RED){if(p<=0)return;x.save();x.strokeStyle=col;x.lineWidth=4;x.beginPath();for(let k=0;k<=60*p;k++){const an=-2.2+k/60*Math.PI*2.15,q=r*(1+0.06*Math.sin(k*.4));const X=cx+q*Math.cos(an)*1.15,Y=cy+q*Math.sin(an);k?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.restore()}
 function note(t,X,Y,p,col=RED,size=34,ang=-0.03,align='left'){if(p<=0)return;x.save();x.globalAlpha=clamp(p*2,0,1);x.translate(X,Y);x.rotate(ang);x.fillStyle=col;x.textAlign=align;x.font=`700 ${size}px CV`;String(t).split('\n').forEach((s,i)=>x.fillText(s,0,i*size*1.05));x.restore()}

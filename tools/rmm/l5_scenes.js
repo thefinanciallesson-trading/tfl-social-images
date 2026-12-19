@@ -26,9 +26,9 @@ function draw(t){base();const S=scene(t),u=S.u,Dd=S.D;
    const a=clamp((u-1)/0.6,0,1),b=clamp((u-LT(6,1))/0.6,0,1);
    if(a>0){x.save();x.globalAlpha=a*.12;x.fillStyle=GRN;x.fillRect(C.bx(0)-10,C.ry0-4,C.bx(SPLIT-1)-C.bx(0)+20,C.my1-C.ry0+8);x.restore();note('RSI holds above 50',C.bx(3),C.ry(88),a,'#7B3FBF',30,0);note('MACD separated',C.bx(3),C.my(0.43),a,'#1E66D0',30,0)}
    if(b>0){x.save();x.globalAlpha=b*.12;x.fillStyle=RED;x.fillRect(C.bx(SPLIT)-10,C.ry0-4,C.bx(N-1)-C.bx(SPLIT)+20,C.my1-C.ry0+8);x.restore();note('RSI drifts around 50',C.bx(SPLIT+3),C.ry(88),b,'#7B3FBF',30,0);note('MACD flat near zero',C.bx(SPLIT+3),C.my(0.43),b,'#1E66D0',30,0)}}
- else if(S.id===7){header('WARNING VS. EXIT');title('COMPRESSION IS NOT THE EXIT');
+ else if(S.id===7){header('WARNING VS. EXIT');title('A WARNING, NOT AN AUTOMATIC EXIT');
    chart(C,N-1,['e8'],{orange:true});legend(1460,280,['e8']);
-   sticky([['COMPRESSION','32px PM'],['= a warning','32px PH'],['','10px PH'],['THE EXIT','32px PM'],['= completed close','30px PH'],['beyond orange','30px PH']],1440,560,360,300,clamp((u-0.6)/1,0,1),0.04)}
+   sticky([['COMPRESSION','32px PM'],['= a warning','32px PH'],['','10px PH'],['READ IT WITH','30px PM'],['black EMA · both VWAPs','27px PH'],['RSI · MACD · structure','27px PH']],1440,600,360,300,clamp((u-0.6)/1,0,1),0.04)}
  else if(S.id===9){closing(u,['SPREAD OUT MEANS STRENGTH.','SQUEEZED','MEANS CAUTION.'],0,LT(9,1))}
  if(S.id>=2&&S.id<=7)disclaim(860);
  caption(t);}

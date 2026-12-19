@@ -28,7 +28,7 @@ function draw(t){base();const S=scene(t),u=S.u,Dd=S.D;
    chart(wk,WI,['e8'],{keys:['e8'],orange:true,vwap:false});
    const W=WI,REVs=WS;circ(wk.bx(W),wk.py(WS.l[W])+4,30,clamp((u-1)/0.6,0,1));note('wick poked through\nthe orange line...',wk.bx(W)-420,700,clamp((u-1.5)/0.6,0,1));arrow(wk.bx(W)-200,690,wk.bx(W)-30,wk.py(WS.l[W])+30,clamp((u-1.8)/0.6,0,1));
    circ(wk.bx(W),wk.py(WS.c[W]),22,clamp((u-LT(5,1))/0.6,0,1),GRN);note('...but the close\nsettled above it',wk.bx(W)-600,wk.py(WS.c[W])-30,clamp((u-LT(5,1)-0.4)/0.6,0,1),GRN);arrow(wk.bx(W)-380,wk.py(WS.c[W])-40,wk.bx(W)-34,wk.py(WS.c[W])-6,clamp((u-LT(5,1)-0.6)/0.6,0,1),GRN);
-   legend(1460,300,['e8']);sticky([['LATER:','30px PM'],['the exit is a','30px PH'],['completed close,','30px PH'],['not a wick','30px PH']],1450,560,320,220,clamp((u-LT(5,1)-1.5)/1,0,1),0.04);disclaim(860)}
+   legend(1460,300,['e8']);sticky([['LATER:','30px PM'],['wick vs. body is a','30px PH'],['key trade-','30px PH'],['management clue','30px PH']],1450,560,320,220,clamp((u-LT(5,1)-1.5)/1,0,1),0.04);disclaim(860)}
  else if(S.id===6){header('READING A GROUP');title('CANDLES TELL A STORY');
    const G=[['CLOSES STEPPING HIGHER',GRN,[[100,100.6,99.8,100.5],[100.5,101.1,100.3,100.9],[100.9,101.4,100.7,101.3],[101.3,101.9,101.1,101.7],[101.7,102.2,101.5,102.1],[102.1,102.6,101.9,102.5]]],
             ['BODIES GROWING',BLU,[[100,100.3,99.9,100.2],[100.2,100.6,100.1,100.5],[100.5,101.2,100.4,101.1],[101.1,102.1,101,101.9],[101.9,103.1,101.8,102.9],[102.9,104.2,102.7,104]]],

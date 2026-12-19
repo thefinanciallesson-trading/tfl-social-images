@@ -41,7 +41,7 @@ cfg = dict(tag='L5', q=['SPREAD OUT', 'OR SQUEEZED?'], sub='Read the Rainbow, RS
            ans='SQUEEZED', only=['e5', 'e8', 'e13', 'e24'], keys=['e24'], panels=True, mr=.45, legendNote='EMAs + RSI 9 + MACD 8/21/5 · 5-minute',
            B=[[[['→ ', I], ['Look left: the trend ', I], ['spread out', G]], [['then the lines ', I], ['squeezed together', R], ['.', I]]],
               [[['→ ', I], ['RSI drifts around 50', '#7B3FBF'], ['. MACD is', I]], [['flat near zero', '#1E66D0'], [', crossing back and forth.', I]]],
-              [[['→ ', I], ['Squeezed = ', I], ['be patient', R, 1], ['. A warning,', I]], [['not the exit.', I]]]])
+              [[['→ ', I], ['Squeezed = ', I], ['be patient', R, 1], ['. A warning,', I]], [['not an automatic exit.', I]]]])
 extra = "function aExtra(u,o){}"
 jobs.append(('cc_l5', d5, cfg, extra, 'RMM_L05_ChartCheck.mp4'))
 mode = sys.argv[1] if len(sys.argv) > 1 else 'stills'

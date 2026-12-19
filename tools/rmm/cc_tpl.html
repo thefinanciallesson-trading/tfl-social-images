@@ -30,22 +30,25 @@ function chart(shown,dy,focus){x.save();x.translate(0,dy);
   const full=Math.floor(shown),fr=shown-full,a=k=>focus&&!focus.includes(k)?0.3:1;
   if(!CFG.gray&&(!CFG.only||CFG.only.includes('e250'))){ln('e250',full,'#9A9A9A',6,a('e250'));ln('e250',full,'#FFFFFF',3,a('e250'))}
   if(CFG.gray&&!CFG.reveal){CFG.gray.forEach(([k])=>ln(k,full,'#55585F',4));grayLabs(full,false)}
-  else{for(const k of['e110','e24','e13','e8','e5'])if(!CFG.only||CFG.only.includes(k))ln(k,full,EC[k],k==='e8'?5:3,a(k));if(!CFG.only||CFG.only.includes('vwap'))ln('vwap',full,PINK,4,a('vwap'));if(CFG.gray&&CFG.reveal)grayLabs(full,true)}
+  else{for(const k of['e110','e24','e13','e8','e5'])if(!CFG.only||CFG.only.includes(k))ln(k,full,EC[k],k==='e8'?5:3,a(k));if(!CFG.only||CFG.only.includes('vwap')){ln('vwap',full,PINK,4,a('vwap'));if(CFG.cy!==false&&!D.cyN){if(!D.cy){D.cy=[];let sm=0,a0=Math.floor(N*0.3);for(let i=0;i<N;i++){if(i<a0)D.cy.push(null);else{sm+=D.c[i];D.cy.push(sm/(i-a0+1))}}}ln('cy',full,'#00BCD4',4,a('vwap'));CFG._vl=1}}if(CFG.gray&&CFG.reveal)grayLabs(full,true)}
   for(let i=0;i<=full;i++){const up=D.c[i]>=D.o[i],X=bx(i),w=BW*.62;x.save();x.globalAlpha=i===full&&shown<N-1?Math.max(fr,.2):1;
     x.strokeStyle=up?GRN:RED;x.fillStyle=up?'rgba(0,0,0,0)':RED;x.lineWidth=3;x.beginPath();x.moveTo(X,py(D.h[i]));x.lineTo(X,py(Math.max(D.o[i],D.c[i])));x.moveTo(X,py(Math.min(D.o[i],D.c[i])));x.lineTo(X,py(D.l[i]));x.stroke();
     const t=py(Math.max(D.o[i],D.c[i])),b=Math.max(py(Math.min(D.o[i],D.c[i])),t+3);if(!up)x.fillRect(X-w/2,t,w,b-t);x.strokeRect(X-w/2,t,w,b-t);x.restore()}
+  if(CFG._vl)vlab(full);
   // hidden future
   const X=bx(N-1)+BW*.7;x.save();x.beginPath();x.rect(X,G.y0-60,G.x1-X,G.y1-G.y0+70);x.clip();x.strokeStyle='rgba(31,35,64,.25)';x.lineWidth=2;for(let k=-600;k<600;k+=22){x.beginPath();x.moveTo(X+k,G.y0-60);x.lineTo(X+k-300,G.y1+10);x.stroke()}x.restore();
   x.save();x.strokeStyle=INK;x.setLineDash([6,6]);x.lineWidth=2;x.beginPath();x.moveTo(X,G.y0-60);x.lineTo(X,G.y1+10);x.stroke();x.restore();
-  x.save();x.translate(X+60,G.y0+120);x.rotate(-Math.PI/2);x.fillStyle='#6A6A6A';x.font='700 30px CV';x.textAlign='center';x.fillText('future hidden',0,0);x.restore();
+  x.save();x.translate(X+60,G.y0+40);x.rotate(-Math.PI/2);x.fillStyle='#6A6A6A';x.font='700 30px CV';x.textAlign='right';x.fillText('future hidden',0,0);x.restore();
   // legend
-  if(CFG.panels)panels(dy);let L=[['5',EC.e5,'e5'],['8',EC.e8,'e8'],['13',EC.e13,'e13'],['24',EC.e24,'e24'],['110',EC.e110,'e110'],['250','#fff','e250'],['VWAP',PINK,'vwap']];if(CFG.only)L=L.filter(q=>CFG.only.includes(q[2]));if(CFG.gray&&!CFG.reveal)L=[];let lx=G.x0+10;x.font='26px PH';
+  if(CFG.panels)panels(dy);let L=[['5',EC.e5,'e5'],['8',EC.e8,'e8'],['13',EC.e13,'e13'],['24',EC.e24,'e24'],['110',EC.e110,'e110'],['250','#fff','e250'],['VWAP',PINK,'vwap']];if(CFG.only)L=L.filter(q=>CFG.only.includes(q[2]));if(CFG.gray&&!CFG.reveal)L=[];if(L.find(q=>q[2]==='vwap')&&CFG.cy!==false&&!D.cyN)L.push(['NY','#00BCD4','cy']);let lx=G.x0+10;x.font='26px PH';
   L.forEach(([n,c])=>{x.strokeStyle=n==='250'?'#9A9A9A':c;x.lineWidth=n==='250'?8:5;x.beginPath();x.moveTo(lx,LY);x.lineTo(lx+34,LY);x.stroke();if(n==='250'){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(lx+1,LY);x.lineTo(lx+33,LY);x.stroke()}
     x.fillStyle=INK;x.fillText(n,lx+42,LY+9);lx+=42+x.measureText(n).width+30});
   x.fillStyle='#8A7A50';x.font='24px PH';x.fillText(CFG.legendNote||'EMAs + pink Futures VWAP · 5-minute',G.x0+10,LY+44);
   x.restore()}
 function grayLabs(full,rev){const L=CFG.gray.map(([k,lab])=>({k,lab,y:py(D[k][full])})).sort((a,b)=>a.y-b.y);for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<52)L[i].y=L[i-1].y+52;const mid=L.reduce((a,b)=>a+b.y,0)/L.length,orig=CFG.gray.reduce((a,[k])=>a+py(D[k][full]),0)/L.length;
   L.forEach(q=>{q.y+=orig-mid;const X=bx(full)+70,y0=py(D[q.k][full]);x.strokeStyle=rev?EC[q.k]:INK;x.lineWidth=2.5;x.beginPath();x.moveTo(bx(full)+8,y0);x.lineTo(X-22,q.y);x.stroke();x.fillStyle=rev?EC[q.k]:INK;x.beginPath();x.arc(X,q.y,22,0,7);x.fill();x.fillStyle='#fff';x.font='28px PM';x.textAlign='center';x.fillText(q.lab,X,q.y+10);x.textAlign='left'})}
+function vlab(full){const L=[{t:'FUTURES VWAP',y:py(D.vwap[full]),c:PINK},{t:'NY VWAP',y:py(D.cy[full]),c:'#00BCD4'}].sort((p,q)=>p.y-q.y);if(L[1].y-L[0].y<32)L[1].y=L[0].y+32;
+  L.forEach(l=>{x.save();x.font='20px PM';const w=x.measureText(l.t).width;const X=Math.min(bx(full)+16,G.x1-w-20);x.fillStyle=l.c;x.beginPath();x.rect(X,l.y-14,w+14,28);x.fill();x.fillStyle='#fff';x.fillText(l.t,X+7,l.y+7);x.restore()})}
 function panels(dy){const R0=1070,R1=1160,M0=1185,M1=1275;const ry=v=>R1-(Math.max(15,Math.min(95,v))-15)/80*(R1-R0);let mm=0;for(let i=0;i<N;i++)mm=Math.max(mm,Math.abs(D.macd[i]),Math.abs(D.macds[i]));mm=Math.max(mm,CFG.mr||0)*1.15;const my=v=>(M0+M1)/2-v/mm*(M1-M0)/2;
   x.font='22px PH';x.fillStyle='#777';x.textAlign='right';x.fillText('RSI',G.x0-8,R0+30);x.fillText('MACD',G.x0-8,M0+30);x.textAlign='left';
   [[69,RED],[50,'#888'],[31,GRN]].forEach(([v,c])=>{x.save();x.strokeStyle=c;x.globalAlpha=.5;x.lineWidth=1.5;if(v===50)x.setLineDash([6,6]);x.beginPath();x.moveTo(G.x0+10,ry(v));x.lineTo(G.x1-40,ry(v));x.stroke();x.restore()});

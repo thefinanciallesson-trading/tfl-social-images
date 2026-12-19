@@ -17,11 +17,11 @@ function draw(t){base();const S=scene(t),u=S.u,Dd=S.D;
    mini(16,36,110,240,830,560,'REJECTION',RED,ease((u-0.4)/0.6));mini(30,54,980,240,830,560,'ACCEPTANCE',GRN,ease((u-LT(4,1))/0.6));
    note('tests the level, turns away',140,840,clamp((u-1.2)/0.6,0,1),RED,34,0);note('holds beyond it, builds structure',1010,840,clamp((u-LT(4,1)-0.6)/0.6,0,1),GRN,34,0)}
  else if(S.id===5){header('APPROACHING VS. ACCEPTING');title('A WICK IS NOT ACCEPTANCE');
-   const t2=LT(5,1);const sh=u<t2?6+ease(u/(t2*0.7))*16:22+ease((u-t2)/3)*(N-23);chart(C,sh,null,{grow:true});level(C,PDH,'#FFA500','PDH',1);legend(1460,280);
+   const t2=LT(5,1);const sh=u<t2?6+ease(u/(t2*0.7))*16:22+ease((u-t2)/3)*(N-23);chart(C,sh,null,{grow:true});level(C,PDH,'#FFA500','PDH',1,null,4,null,C.R.x1-80);legend(1460,280);
    circ(C.bx(WK),C.py(LV.h[WK])-4,26,clamp((u-t2+1.6)/0.6,0,1));note('wick above, closed below',C.bx(WK)+40,C.py(LV.h[WK])-24,clamp((u-t2+1.2)/0.6,0,1),RED,32,0);
    const q=clamp((u-t2-3.2)/0.6,0,1);if(q>0){x.save();x.globalAlpha=q*.12;x.fillStyle=GRN;x.fillRect(C.bx(AC1)-12,C.py(Math.max(...LV.h))-10,C.bx(N-1)-C.bx(AC1)+24,C.py(PDH)-C.py(Math.max(...LV.h))+10);x.restore();note('closes above, holding',C.bx(AC1+2),C.py(PDH)+70,q,GRN,32,0);note('RSI and MACD follow through',C.bx(AC1-2),C.ry(92),q,GRN,28,0)}}
  else if(S.id===6){header('KEEP IT IN PERSPECTIVE');title('REACTION AREAS, NOT TARGETS');
-   chart(C,N-1,null,{});level(C,PDH,'#FFA500','PDH',1);legend(1460,280);
+   chart(C,N-1,null,{});level(C,PDH,'#FFA500','PDH',1,null,4,null,C.R.x1-80);legend(1460,280);
    sticky([['POTENTIAL','32px PM'],['REACTION AREAS','32px PM'],['not guaranteed targets','28px PH']],1450,610,340,170,clamp((u-0.5)/1,0,1),0.04)}
  else if(S.id===9){closing(u,['A LEVEL IS A PLACE','TO EVALUATE,','NOT A PREDICTION.'],1,LT(9,1))}
  if(S.id>=4&&S.id<=6)disclaim();
