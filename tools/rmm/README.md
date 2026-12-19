@@ -8,3 +8,5 @@ Lesson pipeline (Dec 15): engine.js = shared long-form engine (paper, header, ca
 Closing scene matched Dec 15 to the channel ending (takeaway headline, subscribe bar with logo, LIKE/SUBSCRIBE/bell clicks, IG line). Build pages with build.py (embeds logo.png).
 
 Batch 1 (Lessons 2-5, Dec 15): b1_data.py -> b1.json (+rev/chop from l1.json = b1all.json); scripts_b1.py -> lN_script.json; mk_lesson.py N lN_scenes.js b1all.json -> lN_built.html; shoot.py renders. Chart Checks: cc_tpl.html + mk_cc.py + cc_b1.py [render]. Notebooks: nb_gen.py [render].
+
+Batch 2 (Lessons 6-9, Dec 19): b2_data.py -> b2.json (+rev/chop = b2all.json); scripts_b2.py; mk_lesson.py N lN_scenes.js b2all.json; cc_b2.py [render]. Notebooks dropped by the user on Dec 19.

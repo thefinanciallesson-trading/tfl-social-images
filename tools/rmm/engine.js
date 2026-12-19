@@ -22,8 +22,8 @@ function caption(t){const L=SC.lines.find(l=>t>=l.t0&&t<l.t1+0.25);if(!L)return;
   x.save();x.globalAlpha=a;x.fillStyle='#FFFFFF';rr(250,925,1420,105,16);x.fill();x.strokeStyle=INK;x.lineWidth=3;x.stroke();x.fillStyle=INK;x.font='36px PH';wrap(L.tx,280,968,1360,42);x.restore()}
 // ---- chart ----
 function mkChart(D,R){if(R.panels&&R.x1-R.x0>1000&&R.std!==false){R=Object.assign({},R,{py0:222,py1:470,ry0:525,ry1:665,my0:720,my1:865})}const N=D.c.length;let lo=1e9,hi=-1e9;for(let i=0;i<N;i++){lo=Math.min(lo,D.l[i]);hi=Math.max(hi,D.h[i]);for(const k of R.keys||[]){if(D[k][i]!=null){lo=Math.min(lo,D[k][i]);hi=Math.max(hi,D[k][i])}}}
-  const pad=(hi-lo)*(R.pad??0.08);lo-=pad;hi+=pad;let mlo=1e9,mhi=-1e9;for(let i=0;i<N;i++){mlo=Math.min(mlo,D.macd[i],D.macds[i]);mhi=Math.max(mhi,D.macd[i],D.macds[i])}const mp=(mhi-mlo)*.15;mlo-=mp;mhi+=mp;if(R.mr){mlo=-R.mr;mhi=R.mr}
-  const W=(R.x1-R.x0-50)/N;return {D,R,N,BW:W,bx:i=>R.x0+25+(i+.5)*W,py:v=>R.py1-(v-lo)/(hi-lo)*(R.py1-R.py0),ry:v=>R.ry1-(clamp(v,15,95)-15)/80*(R.ry1-R.ry0),my:v=>R.my1-(v-mlo)/(mhi-mlo)*(R.my1-R.my0)}}
+  const pad=(hi-lo)*(R.pad??0.08);lo-=pad;hi+=pad;let mlo=1e9,mhi=-1e9;for(let i=0;i<N;i++){mlo=Math.min(mlo,D.macd[i],D.macds[i]);mhi=Math.max(mhi,D.macd[i],D.macds[i])}mlo=Math.min(mlo,0);mhi=Math.max(mhi,0);const mp=(mhi-mlo)*.15;mlo-=mp;mhi+=mp;if(R.mr){mlo=-R.mr;mhi=R.mr}
+  const W=(R.x1-R.x0-50)/N;return {D,R,N,BW:W,bx:i=>R.x0+25+(i+.5)*W,py:v=>R.py1-(v-lo)/(hi-lo)*(R.py1-R.py0),ry:v=>R.ry1-(clamp(v,4,96)-4)/92*(R.ry1-R.ry0),my:v=>R.my1-(v-mlo)/(mhi-mlo)*(R.my1-R.my0)}}
 function cline(C,key,f,upto,col,w,alpha=1,from=0){const D=C.D;x.save();x.globalAlpha=alpha;x.strokeStyle=col;x.lineWidth=w;x.lineJoin='round';x.beginPath();let st=false;for(let i=from;i<=upto;i++){const v=D[key][i];if(v==null)continue;const X=C.bx(i),Y=f(v);st?x.lineTo(X,Y):x.moveTo(X,Y);st=true}x.stroke();x.restore()}
 function chart(C,shown,focus,o={}){const D=C.D,R=C.R,N=C.N;shown=Math.min(N-1,shown);const full=Math.floor(shown),fr=shown-full,from=o.from||0;
   const a=k=>(!focus||focus.includes(k))?1:0.25, s=o.scale||1;
@@ -32,7 +32,7 @@ function chart(C,shown,focus,o={}){const D=C.D,R=C.R,N=C.N;shown=Math.min(N-1,sh
     // panel labels sit in the gutter to the left of the axis, never over the lines
     x.fillStyle='#777';x.font='20px PH';x.textAlign='right';x.fillText('Price',R.x0-10,R.py0+14);x.fillText('5-min',R.x0-10,R.py0+36);x.fillText('RSI 9',R.x0-10,R.ry0+20);x.fillText('MACD',R.x0-10,R.my0+20);x.fillText('8/21/5',R.x0-10,R.my0+42);x.textAlign='left';
     [[69,RED,null],[50,'#888',[8,8]],[31,GRN,null]].forEach(([v,c,d])=>{x.save();x.strokeStyle=c;x.globalAlpha=.55;x.lineWidth=1.5;if(d)x.setLineDash(d);x.beginPath();x.moveTo(R.x0+10,C.ry(v));x.lineTo(R.x1,C.ry(v));x.stroke();x.restore();x.fillStyle=c;x.font='19px PH';x.fillText(v,R.x1+8,C.ry(v)+6)});
-    x.save();x.strokeStyle='#888';x.setLineDash([8,8]);x.lineWidth=1.5;x.beginPath();x.moveTo(R.x0+10,C.my(0));x.lineTo(R.x1,C.my(0));x.stroke();x.restore();x.fillStyle='#888';x.font='19px PH';x.fillText('0',R.x1+8,C.my(0)+6)}
+    if(C.my(0)>=R.my0-8&&C.my(0)<=R.my1+8){x.save();x.strokeStyle='#888';x.setLineDash([8,8]);x.lineWidth=1.5;x.beginPath();x.moveTo(R.x0+10,C.my(0));x.lineTo(R.x1,C.my(0));x.stroke();x.restore();x.fillStyle='#888';x.font='19px PH';x.fillText('0',R.x1+8,C.my(0)+6)}}
   x.save();x.beginPath();x.rect(R.x0+2,R.py0-14,R.x1-R.x0+20,R.py1-R.py0+24);x.clip();
   const ks=o.keys||['e250','e110','e24','e13','e8','e5'];
   for(const k of ks){if(k==='e250'){cline(C,k,C.py,full,'#9A9A9A',6.5*s,a(k),from);cline(C,k,C.py,full,'#FFFFFF',3.5*s,a(k),from)}else cline(C,k,C.py,full,EC[k],(k==='e8'&&o.orange?6:3.5)*s,a(k),from)}

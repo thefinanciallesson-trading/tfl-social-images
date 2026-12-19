@@ -7,6 +7,8 @@ html,body{margin:0}canvas{display:block}</style></head><body><canvas id="c" widt
 <script>__ENGINE__</script>
 <script>
 function sliceD(D,a,b){const o={};for(const k in D){o[k]=Array.isArray(D[k])?D[k].slice(a,b):D[k]}return o}
+function level(C,v,col,lab,p,dash=null,w=4,xa=null,xb=null){if(p<=0)return;const X0=xa??C.R.x0+6,X1=xb??C.R.x1,Y=C.py(v);x.save();x.globalAlpha=p;x.strokeStyle=col==='#FFFFFF'?'#9A9A9A':col;x.lineWidth=w;if(dash)x.setLineDash(dash);x.beginPath();x.moveTo(X0,Y);x.lineTo(X0+(X1-X0)*clamp(p*1.5,0,1),Y);x.stroke();x.restore();
+  if(lab){x.save();x.globalAlpha=p;x.font='24px PM';const tw=x.measureText(lab).width;x.fillStyle=col==='#FFFFFF'?'#fff':col;rr(X1+6,Y-17,tw+18,34,8);x.fill();x.strokeStyle=col==='#FFFFFF'||col==='#FFFF00'||col==='#E6C200'?'#777':col;x.lineWidth=2;x.stroke();x.fillStyle=(col==='#FFFFFF'||col==='#FFA500'||col==='#E6C200')?INK:'#fff';x.fillText(lab,X1+15,Y+9);x.restore()}}
 function S0(id){return SC.scenes.find(s=>s[0]===id)[1]}
 function LT(id,i){return SC.lines.filter(l=>l.s===id)[i].t0-S0(id)}
 function candle(X,o,h,l,c,py,w,lw=3){const up=c>=o;x.save();x.strokeStyle=up?GRN:RED;x.fillStyle=up?'#F8F4EA':RED;x.lineWidth=lw;x.beginPath();x.moveTo(X,py(h));x.lineTo(X,py(Math.max(o,c)));x.moveTo(X,py(Math.min(o,c)));x.lineTo(X,py(l));x.stroke();const t=py(Math.max(o,c)),b=Math.max(py(Math.min(o,c)),t+3);x.fillRect(X-w/2,t,w,b-t);x.strokeRect(X-w/2,t,w,b-t);x.restore()}
