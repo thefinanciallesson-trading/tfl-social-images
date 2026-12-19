@@ -1,0 +1,4 @@
+const mkC=(D,keys)=>mkChart(D,{x0:150,x1:1390,py0:250,py1:800,panels:true,keys:keys||['vwap']});
+function crossAt(D,a,b,from,dir){for(let i=Math.max(1,from);i<D.c.length;i++){if(D[a][i]==null||D[b][i]==null||D[a][i-1]==null||D[b][i-1]==null)continue;const x1=D[a][i]-D[b][i],x0=D[a][i-1]-D[b][i-1];if(x1*x0<0&&(!dir||(dir==='up')===(x1>0)))return i}return -1}
+function xmark(C,i,a,b,col,p,r=24){if(i<0)return;const D=C.D;circ(C.bx(i),C.py((D[a][i]+D[b][i])/2),r,p,col)}
+function stepCard(items,t0,u,X=1450,Y=560){x.font='27px PH';const W=Math.max(300,...items.map(s=>x.measureText(s).width))+70;X=Math.min(X,1890-W);items.forEach((s,k)=>{const p=clamp((u-t0[k])/0.4,0,1);if(p<=0)return;x.save();x.globalAlpha=p;x.fillStyle=k===items.length-1?'#FFDD45':'#fff';rr(X,Y+k*62,W,52,10);x.fill();x.strokeStyle=INK;x.lineWidth=2.5;x.stroke();x.fillStyle=INK;x.font='26px PM';x.fillText((k+1)+'',X+14,Y+k*62+36);x.font='27px PH';x.fillText(s,X+46,Y+k*62+35);x.restore()})}
