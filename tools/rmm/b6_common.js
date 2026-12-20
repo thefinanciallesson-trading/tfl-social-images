@@ -1,0 +1,1 @@
+function stageCards(L,k,p,X=1430,Y=585,W=430){x.save();L.forEach((s,i)=>{const on=i===k;x.globalAlpha=p*(on?1:0.5);x.fillStyle=on?'#FFDD45':'#fff';rr(X,Y+i*56,W,46,10);x.fill();x.strokeStyle=INK;x.lineWidth=on?3:2;x.stroke();x.fillStyle=INK;x.font='25px PM';x.fillText(s,X+16,Y+i*56+32)});x.restore()}
