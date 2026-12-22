@@ -38,6 +38,10 @@ function ytCard(u){const p=ease(u/0.5);x.save();x.globalAlpha=p;x.translate(0,(1
   x.fillStyle=INK;x.font='44px PM';x.fillText('The Financial Lesson',290,1000);
   x.fillStyle=RED;x.font='30px PH';x.fillText('Search: Rainbow Momentum Method Lesson __N__',150,1085);
   x.restore()}
+
+// label with a paper backdrop so it never sits unreadable on top of lines
+function lab(t,X,Y,p,col=RED,size=50,align='left'){if(p<=0)return;x.save();x.font=`700 ${size}px CV`;const L=String(t).split('\n');const w=Math.max(...L.map(s=>x.measureText(s).width));const h=L.length*size*1.05;let x0=align==='left'?X:align==='right'?X-w:X-w/2;x.globalAlpha=clamp(p*2,0,1)*0.94;x.fillStyle='#F8F4EA';rr(x0-14,Y-size*0.85,w+28,h+size*0.25,14);x.fill();x.strokeStyle=col;x.globalAlpha=clamp(p*2,0,1)*0.5;x.lineWidth=2;x.stroke();x.restore();note(t,X,Y,p,col,size,0,align)}
+function arw(x1,y1,x2,y2,p,col){if(p<=0)return;x.save();x.lineWidth=4;x.restore();arrow(x1,y1,x2,y2,clamp(p,0,1),col);if(p>0.95){x.save();x.fillStyle=col;x.beginPath();x.arc(x2,y2,7,0,7);x.fill();x.restore()}}
 function S0(id){return SC.scenes.find(s=>s[0]===id)[1]}
 __SCENES__
 </script></body></html>
