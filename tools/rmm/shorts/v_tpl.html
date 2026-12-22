@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PM;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PermanentMarker-Regular.ttf)}
+@font-face{font-family:CV;src:url("file:///home/claude/tfl-social-images/tools/trading_nb/fonts/Caveat%5Bwght%5D.ttf");font-weight:400 700}
+@font-face{font-family:PH;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PatrickHand-Regular.ttf)}
+html,body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>const DATA=__DATA__, SC=__SCRIPT__; window.LOGO_SRC='__LOGO__'; window.DUR=SC.dur; const HEAD='RAINBOW MOMENTUM METHOD · LESSON __N__';</script>
+<script>__ENGINE__</script>
+<script>
+// ---- vertical overrides (1080x1920, 9:16) ----
+function makePaperV(){const p=document.createElement('canvas');p.width=1080;p.height=1920;const g=p.getContext('2d');
+  let gr=g.createLinearGradient(0,0,1080,1920);gr.addColorStop(0,'#A88E66');gr.addColorStop(1,'#8E7652');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+  for(let i=0;i<9000;i++){g.fillStyle=`rgba(${i%2?60:255},${i%2?40:240},${i%2?20:200},0.05)`;g.fillRect(rnd(i)*1080,rnd(i+7)*1920,2,2)}
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(34,38,1024,1856);g.fillStyle='#F8F4EA';g.fillRect(24,24,1032,1872);
+  g.strokeStyle='#C9D6E6';g.lineWidth=2;for(let y=170;y<1880;y+=48){g.beginPath();g.moveTo(24,y);g.lineTo(1056,y);g.stroke()}
+  g.strokeStyle='rgba(200,66,59,.35)';g.beginPath();g.moveTo(84,24);g.lineTo(84,1896);g.stroke();
+  g.fillStyle='rgba(236,226,190,.85)';g.save();g.translate(540,26);g.rotate(-0.02);g.fillRect(-120,-20,240,46);g.restore();paper=p}
+base=function(){if(!paper)makePaperV();x.setTransform(1,0,0,1,0,0);x.drawImage(paper,0,0)};
+header=function(sec){x.fillStyle='#8B8B8B';x.font='26px PH';x.textAlign='left';x.fillText(HEAD,110,96);
+  x.font='italic 34px CV';x.textAlign='right';x.fillText('@TheFinancialLesson',1010,96);x.textAlign='left';
+  if(sec){x.fillStyle=RED;x.font='32px PH';x.fillText(sec,110,150)}};
+function vtitle(t,y,size=72,hl=false){x.font=`${size}px PM`;x.textAlign='center';if(hl){const w=x.measureText(t).width;x.save();x.fillStyle='#FFDD45';x.translate(540,y-size*0.72);x.rotate(-0.012);x.fillRect(-w/2-20,0,w+40,size*0.95);x.restore()}x.fillStyle=INK;x.fillText(t,540,y);x.textAlign='left'}
+// caption box: inside TikTok/Reels safe zone (clear of right rail + bottom UI)
+caption=function(t){const L=SC.lines.find(l=>t>=l.t0&&t<l.t1+0.25);if(!L)return;const a=clamp((t-L.t0)/0.25,0,1)*clamp((L.t1+0.25-t)/0.25,0,1);
+  x.save();x.globalAlpha=a;x.font='46px PH';const W=800,LH=56;const words=L.tx.split(' ');let lines=[],ln='';for(const w of words){const tt=ln?ln+' '+w:w;if(x.measureText(tt).width>W-60){lines.push(ln);ln=w}else ln=tt}lines.push(ln);
+  const H=lines.length*LH+44,Y=1330;x.fillStyle='#FFFFFF';rr(90,Y,W,H,20);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();x.fillStyle=INK;x.textAlign='center';lines.forEach((s,i)=>x.fillText(s,90+W/2,Y+60+i*LH));x.restore()};
+function vlegend(Y,focus){const L=[['e5','5',EC.e5],['e8','8',EC.e8],['e13','13',EC.e13],['e24','24',EC.e24],['e110','110',EC.e110],['e250','250','#fff']];let X=130;x.font='28px PH';
+  L.forEach(([k,n,c])=>{x.save();x.globalAlpha=(!focus||focus.includes(k))?1:.3;x.strokeStyle=k==='e250'?'#9A9A9A':c;x.lineWidth=k==='e250'?9:6;x.beginPath();x.moveTo(X,Y);x.lineTo(X+40,Y);x.stroke();if(k==='e250'){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(X+1,Y);x.lineTo(X+39,Y);x.stroke()}x.fillStyle=INK;x.fillText(n,X+48,Y+9);x.restore();X+=126});
+  x.fillStyle='#777';x.font='26px PH';x.fillText('EMAs',X-10,Y+9);
+  [[PINK,'Futures VWAP',130],[CYAN,'Session VWAP',480]].forEach(([c,n,X2])=>{x.strokeStyle=c;x.lineWidth=6;x.beginPath();x.moveTo(X2,Y+46);x.lineTo(X2+40,Y+46);x.stroke();x.fillStyle=INK;x.font='28px PH';x.fillText(n,X2+50,Y+55)})}
+function vdisc(){x.fillStyle='#9A9A9A';x.font='24px PH';x.textAlign='center';x.fillText('Synthetic teaching example. Not a real chart. Not a trade signal.',540,1270);x.textAlign='left'}
+const LOGO2=new Image();LOGO2.src=window.LOGO_SRC||'';
+function ytCard(u){const p=ease(u/0.5);x.save();x.globalAlpha=p;x.translate(0,(1-p)*40);
+  x.fillStyle='#FFFDF8';rr(110,560,860,560,28);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();
+  // thumbnail block w/ play button
+  x.fillStyle='#1F2340';rr(150,600,780,300,18);x.fill();
+  x.save();x.beginPath();rr(150,600,780,300,18);x.clip();const C2=mkChart(DATA,{x0:160,x1:930,py0:625,py1:880,keys:['e24','e5'],cy:false});chart(C2,DATA.c.length-1,null,{noaxis:true,vwap:false,keys:['e24','e13','e8','e5'],scale:1.2});x.fillStyle='rgba(31,35,64,.45)';x.fillRect(150,600,780,300);x.restore();
+  const pul=1+0.06*Math.sin(u*6);x.save();x.translate(540,750);x.scale(pul,pul);x.fillStyle='#E62117';rr(-70,-48,140,96,26);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(-20,-28);x.lineTo(32,0);x.lineTo(-20,28);x.closePath();x.fill();x.restore();
+  x.save();x.beginPath();x.arc(215,985,52,0,7);x.clip();if(LOGO2.complete)x.drawImage(LOGO2,163,933,104,104);x.restore();x.strokeStyle='#C9A24A';x.lineWidth=4;x.beginPath();x.arc(215,985,52,0,7);x.stroke();
+  x.fillStyle=INK;x.font='44px PM';x.fillText('The Financial Lesson',290,975);x.fillStyle='#555';x.font='30px PH';x.fillText('on YouTube',292,1018);
+  x.fillStyle=RED;x.font='30px PH';x.fillText('Search: Rainbow Momentum Method Lesson __N__',150,1085);
+  x.restore()}
+function S0(id){return SC.scenes.find(s=>s[0]===id)[1]}
+__SCENES__
+</script></body></html>
