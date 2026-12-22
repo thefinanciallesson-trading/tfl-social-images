@@ -23,10 +23,9 @@ function vtitle(t,y,size=72,hl=false){x.font=`${size}px PM`;x.textAlign='center'
 caption=function(t){const L=SC.lines.find(l=>t>=l.t0&&t<l.t1+0.25);if(!L)return;const a=clamp((t-L.t0)/0.25,0,1)*clamp((L.t1+0.25-t)/0.25,0,1);
   x.save();x.globalAlpha=a;x.font='46px PH';const W=800,LH=56;const words=L.tx.split(' ');let lines=[],ln='';for(const w of words){const tt=ln?ln+' '+w:w;if(x.measureText(tt).width>W-60){lines.push(ln);ln=w}else ln=tt}lines.push(ln);
   const H=lines.length*LH+44,Y=1330;x.fillStyle='#FFFFFF';rr(90,Y,W,H,20);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();x.fillStyle=INK;x.textAlign='center';lines.forEach((s,i)=>x.fillText(s,90+W/2,Y+60+i*LH));x.restore()};
-function vlegend(Y,focus){const L=[['e5','5',EC.e5],['e8','8',EC.e8],['e13','13',EC.e13],['e24','24',EC.e24],['e110','110',EC.e110],['e250','250','#fff']];let X=130;x.font='28px PH';
-  L.forEach(([k,n,c])=>{x.save();x.globalAlpha=(!focus||focus.includes(k))?1:.3;x.strokeStyle=k==='e250'?'#9A9A9A':c;x.lineWidth=k==='e250'?9:6;x.beginPath();x.moveTo(X,Y);x.lineTo(X+40,Y);x.stroke();if(k==='e250'){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(X+1,Y);x.lineTo(X+39,Y);x.stroke()}x.fillStyle=INK;x.fillText(n,X+48,Y+9);x.restore();X+=126});
-  x.fillStyle='#777';x.font='26px PH';x.fillText('EMAs',X-10,Y+9);
-  [[PINK,'Futures VWAP',130],[CYAN,'Session VWAP',480]].forEach(([c,n,X2])=>{x.strokeStyle=c;x.lineWidth=6;x.beginPath();x.moveTo(X2,Y+46);x.lineTo(X2+40,Y+46);x.stroke();x.fillStyle=INK;x.font='28px PH';x.fillText(n,X2+50,Y+55)})}
+function vlegend(Y,focus){const L=[['e5','5',EC.e5],['e8','8',EC.e8],['e13','13',EC.e13],['e24','24',EC.e24],['e110','110',EC.e110],['e250','250','#fff']];x.fillStyle=INK;x.font='30px PM';x.fillText('EMAs',110,Y+11);let X=230;x.font='28px PH';
+  L.forEach(([k,n,c])=>{x.save();x.globalAlpha=(!focus||focus.includes(k))?1:.3;x.strokeStyle=k==='e250'?'#9A9A9A':c;x.lineWidth=k==='e250'?9:6;x.beginPath();x.moveTo(X,Y);x.lineTo(X+40,Y);x.stroke();if(k==='e250'){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(X+1,Y);x.lineTo(X+39,Y);x.stroke()}x.fillStyle=INK;x.fillText(n,X+48,Y+9);x.restore();X+=128});
+  [[PINK,'Futures VWAP',230],[CYAN,'Session VWAP',560]].forEach(([c,n,X2])=>{x.strokeStyle=c;x.lineWidth=6;x.beginPath();x.moveTo(X2,Y+46);x.lineTo(X2+40,Y+46);x.stroke();x.fillStyle=INK;x.font='28px PH';x.fillText(n,X2+50,Y+55)})}
 function vdisc(){x.fillStyle='#9A9A9A';x.font='24px PH';x.textAlign='center';x.fillText('Synthetic teaching example. Not a real chart. Not a trade signal.',540,1270);x.textAlign='left'}
 const LOGO2=new Image();LOGO2.src=window.LOGO_SRC||'';
 function ytCard(u){const p=ease(u/0.5);x.save();x.globalAlpha=p;x.translate(0,(1-p)*40);

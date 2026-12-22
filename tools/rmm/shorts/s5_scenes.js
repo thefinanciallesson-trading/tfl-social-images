@@ -8,12 +8,12 @@ function brk(i,k1,k2,col,p,side=1){if(p<=0)return;const y1=C.py(SP[k1][i]),y2=C.
 function splitL(p){if(p<=0)return;const X=(C1.bx(SPLIT-1)+C1.bx(SPLIT))/2;x.save();x.globalAlpha=p;x.strokeStyle='#888';x.lineWidth=3;x.setLineDash([12,10]);x.beginPath();x.moveTo(X,460);x.lineTo(X,1185);x.stroke();x.restore()}
 function grow(a,b,u,d){return a+ease(u/d)*(b-a)}
 function draw(t){base();const S=scene(t),u=S.u,Dd=S.D;
- if(S.id===1){header('');const p=ease(u/0.5);x.save();x.globalAlpha=p;vtitle('STOP READING',230,70);vtitle('ONE LINE',320,96,true);x.restore();
+ if(S.id===1){header('');const p=ease(u/0.5);x.save();x.globalAlpha=p;vtitle('STOP READING',230,70);vtitle('ONE EMA',320,96,true);x.restore();
    vlegend(395);chart(C1,grow(2,SPLIT,u,Dd*0.9),null,{grow:true,labels:true});vdisc()}
  else if(S.id===2){header('1 · ORDER');vtitle('STACKED IN ORDER',270,72);vlegend(395);
    chart(C1,SPLIT,null,{labels:true});const i=SPLIT-4,p=clamp((u-0.6)/0.6,0,1);brk1(i,'e5','e24',INK,p,-1);
-   note('fast on top',C1.bx(i)-60,C1.py(SP.e5[i])-30,clamp((u-1.0)/0.5,0,1),GRN,52,-0.03,'right');
-   note('slow below',C1.bx(i)+40,C1.py(SP.e24[i])+90,clamp((u-1.8)/0.5,0,1),GRN,52,-0.03,'left');
+   note('fast EMAs on top',C1.bx(i)-60,C1.py(SP.e5[i])-30,clamp((u-1.0)/0.5,0,1),GRN,52,-0.03,'right');
+   note('slow EMAs below',C1.bx(i)+30,C1.py(SP.e24[i])+130,clamp((u-1.8)/0.5,0,1),GRN,52,-0.03,'right');
    sticky([['ORGANIZED','40px PM'],['trend','700 44px CV']],560,1000,300,150,clamp((u-3)/0.8,0,1),0.04);vdisc()}
  else if(S.id===3){header('2 · SEPARATION');vtitle('SPREADING APART',270,72);vlegend(395);
    chart(C1,SPLIT+2,null,{labels:true});const i=SPLIT-8,p=clamp((u-0.5)/0.6,0,1);brk1(i,'e5','e24',GRN,p,-1);
