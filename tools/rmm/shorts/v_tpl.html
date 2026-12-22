@@ -35,7 +35,7 @@ function ytCard(u){const p=ease(u/0.5);x.save();x.globalAlpha=p;x.translate(0,(1
   x.save();x.beginPath();rr(150,600,780,300,18);x.clip();const C2=mkChart(DATA,{x0:160,x1:930,py0:625,py1:880,keys:['e24','e5'],cy:false});chart(C2,DATA.c.length-1,null,{noaxis:true,vwap:false,keys:['e24','e13','e8','e5'],scale:1.2});x.fillStyle='rgba(31,35,64,.45)';x.fillRect(150,600,780,300);x.restore();
   const pul=1+0.06*Math.sin(u*6);x.save();x.translate(540,750);x.scale(pul,pul);x.fillStyle='#E62117';rr(-70,-48,140,96,26);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(-20,-28);x.lineTo(32,0);x.lineTo(-20,28);x.closePath();x.fill();x.restore();
   x.save();x.beginPath();x.arc(215,985,52,0,7);x.clip();if(LOGO2.complete)x.drawImage(LOGO2,163,933,104,104);x.restore();x.strokeStyle='#C9A24A';x.lineWidth=4;x.beginPath();x.arc(215,985,52,0,7);x.stroke();
-  x.fillStyle=INK;x.font='44px PM';x.fillText('The Financial Lesson',290,975);x.fillStyle='#555';x.font='30px PH';x.fillText('on YouTube',292,1018);
+  x.fillStyle=INK;x.font='44px PM';x.fillText('The Financial Lesson',290,1000);
   x.fillStyle=RED;x.font='30px PH';x.fillText('Search: Rainbow Momentum Method Lesson __N__',150,1085);
   x.restore()}
 function S0(id){return SC.scenes.find(s=>s[0]===id)[1]}
