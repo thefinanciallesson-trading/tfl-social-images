@@ -26,8 +26,18 @@ M={
 22:('Wick vs Body at the Orange 8 EMA | Rainbow Momentum Method Lesson 22','the orange 8 EMA in trade management: why a wick is a warning, a body close is a reassessment, and neither is an automatic exit','#trademanagement','8 ema trade management,wick vs body,candle close below ema,take profit ema,reassess a trade,ema exit,trading for beginners,rainbow momentum method'),
 23:('Three Levels of Trade Weakness Explained | Rainbow Momentum Method Lesson 23','three levels of deterioration: temporary weakness, a developing pullback, and possible directional failure','#trademanagement','trade weakness,when to exit a trade,pullback or failure,trade management levels,reassessing a trade,managing open trades,trading for beginners,rainbow momentum method'),
 24:('Pullbacks and the Black 24 EMA | Rainbow Momentum Method Lesson 24','the black 24 EMA during a pullback: compression, holding the line, and why it is a reference, never a promise','#ema','24 ema pullback,pullback support ema,holding through a pullback,ema as support,trend pullback,protective stop,trading for beginners,rainbow momentum method'),
+25:('Red 5 EMA vs VWAP While Managing a Trade | Rainbow Momentum Method Lesson 25','watching the red 5 EMA against VWAP while managing: a curl that supports continuation versus a cross that raises concern','#vwap','5 ema vwap,trade management vwap,ema curl,vwap cross,pullback continuation,managing a trade,trading for beginners,rainbow momentum method'),
+26:('When Holding Is Wrong: A Failed Continuation | Rainbow Momentum Method Lesson 26','a failed continuation: a bounce that cannot make a new high, a structure break, and why the protective stop matters','#riskmanagement','failed continuation,when holding is wrong,structure break,protective stop,never widen a stop,trading risk management,trading for beginners,rainbow momentum method'),
+27:('Protecting the Trade: Stops, Trails and Partials | Rainbow Momentum Method Lesson 27','protecting a trade: trailing references, partial profits, never widening a stop, and keeping bias separate from position','#riskmanagement','trailing stop,partial profits,protecting a trade,stop loss management,trail with swing lows,bias vs position,trading for beginners,rainbow momentum method'),
+28:('Key Levels During a Trade | Rainbow Momentum Method Lesson 28','key levels while you are in a trade: continuation through a level versus rejection, and planning before price gets there','#keylevels','key levels in a trade,previous day high,break or rejection,plan your exits,support and resistance,trade management,trading for beginners,rainbow momentum method'),
+29:('One Trade, Start to Finish | Rainbow Momentum Method Lesson 29','one full walkthrough: looking left, getting in, managing, and reassessing, using only what is on the chart at each moment','#daytrading','full trade walkthrough,trade start to finish,trade management example,ema vwap strategy,how to manage a trade,day trading example,trading for beginners,rainbow momentum method'),
+30:('How to Practice the Rainbow Momentum Method | Lesson 30','how to practice: replay charts one candle at a time, name the stage, journal every decision, and use a simulated account first','#tradingjournal','how to practice trading,chart replay,trading journal,paper trading,simulated trading,practice day trading,trading for beginners,rainbow momentum method'),
 }
 def titles(n):
+    import os
+    if os.path.exists('/home/claude/rmm/yt/scenetitles.json'):
+        ST=json.load(open('/home/claude/rmm/yt/scenetitles.json'))
+        if str(n) in ST: return {int(k):v for k,v in ST[str(n)].items() if v}
     f=B+('l1.html' if n==1 else f'l{n}_scenes.js');s=open(f).read();T={}
     for m in re.finditer(r"S\.id===(\d+)",s):
         t=re.search(r"title\('((?:[^'\\]|\\.)*)'",s[m.end():m.end()+900])
@@ -39,14 +49,18 @@ def tc(s):
 def fmt(t): t=int(t);return f'{t//60}:{t%60:02d}'
 out={}
 for n,(title,line,tag,tags) in M.items():
-    sc=json.load(open(B+f'l{n}_script.json'));T=titles(n);ch=[(0,'Intro')]
-    for s,a,b in sc['scenes'][1:]:
-        name='Recap' if s==sc['scenes'][-1][0] else tc(T.get(s,'Part'))
-        if a-ch[-1][0]<9.5:
-            if ch[-1][1]=='Intro': ch[-1]=(0,name)
-            continue
+    sc=json.load(open(B+f'l{n}_script.json'));T=titles(n);dur=sc['dur']
+    ch=[[0,'Intro']];S_=sc['scenes']
+    for k,(s_,a_,b_) in enumerate(S_[1:],1):
+        last=k==len(S_)-1;name='Recap' if last else tc(T.get(s_,'Part'))
+        if a_-ch[-1][0]<10.5:
+            if ch[-1][1]=='Intro': ch[-1][1]=name; continue
+            if last:
+                while len(ch)>1 and a_-ch[-1][0]<10.5: ch.pop()
+            else: continue
         if ch[-1][1]==name: continue
-        ch.append((a,name))
+        ch.append([a_,name])
+    ch[0][0]=0
     desc=f"A simple, beginner-friendly lesson on {line}.\n\nLearn the full Rainbow Momentum Method step by step at TFL Trading Academy: {SITE}\n\nChapters\n"+'\n'.join(f'{fmt(a)} {nm}' for a,nm in ch)+f"\n\nNew Rainbow Momentum Method lesson every weekday at 7 PM ET. Subscribe so you don't miss one.\nTikTok: @TheFinancialLesson\n\nCharts are synthetic teaching examples, not real charts or trade signals. Educational content only. Not financial advice. Trading involves risk of loss.\n\n{tag} #daytrading #tradingforbeginners #thefinanciallesson".replace('#daytrading #daytrading','#daytrading')
     out[n]={'title':title,'desc':desc,'tags':tags}
 json.dump(out,open('/home/claude/rmm/yt/meta_all.json','w'),indent=1)

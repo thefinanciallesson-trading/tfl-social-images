@@ -13,7 +13,7 @@ function draw(t){base();const S=scene(t),u=S.u;
  else if(S.id===5){header('THE THESIS FAILED');title('HOLDING WAS WRONG');chart(C,N-1,null,{});legend(1600,280);
    sideNote([['IT HAPPENS','28px PM'],['a failed setup is','24px PH'],['information','24px PH']],clamp((u-1)/1,0,1),580)}
  else if(S.id===6){header('WHY THE STOP MATTERS');title('RISK DEFINED BEFORE YOU NEED IT');chart(C,N-1,null,{});legend(1600,280);
-   stopLine(C,SV,18,N-1,clamp((u-0.6)/0.8,0,1),RED,'STOP');if(SB>0)circ(C.bx(SB),C.py(FC.c[SB]),20,clamp((u-2.5)/0.6,0,1));
+   stopLine(C,SV,18,N-1,clamp((u-0.6)/0.8,0,1),RED,null);pill('PROTECTIVE STOP',C.bx(1),C.py(SV)-26,RED,'#fff',clamp((u-1.2)/0.6,0,1));arrow(C.bx(1)+206,C.py(SV)-26,C.bx(18)-6,C.py(SV),clamp((u-1.6)/0.6,0,1),RED);if(SB>0)circ(C.bx(SB),C.py(FC.c[SB]),20,clamp((u-2.5)/0.6,0,1));
    sideNote([['MOVE IT IN YOUR','25px PM'],['FAVOR. NEVER','25px PM'],['WIDEN IT TO STAY IN.','25px PM']],clamp((u-LT(6,0)-6)/1,0,1),580)}
  else if(S.id===7){header('BEARISH VERSION');title('A BOUNCE THAT CAN\'T MAKE A NEW LOW');chart(CB,N-1,null,{});legend(1600,280);
    circ(CB.bx(BH),CB.py(FB.l[BH])+6,22,clamp((u-1)/0.6,0,1),GRN);note('higher low',CB.bx(BH)-60,CB.py(FB.l[BH])-60,clamp((u-1.4)/0.6,0,1),GRN,30,0);
