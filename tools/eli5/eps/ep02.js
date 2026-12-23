@@ -30,7 +30,7 @@ function progress(t){const k=[[at(5),0],[at(7)+1.2,0.35],[at(8)+1.0,0.7],[at(9)+
 const D=series(19,i=>i<5?0.9:(i<10?-0.6:(i<15?0.2:0.8)),100.5,1.4,7);
 const EP={n:2,draw(t){
  const pr=progress(t);const reached=u=>pr>=u-0.001;
- hud([['OPEN',t>=at(5)+0.3?'$'+OP:null],['HIGH',reached(0.35)?'$'+HI:null,GREEN],['LOW',reached(0.7)?'$'+LOW:null,RED],['CLOSE',reached(1)&&t>=at(9)+1?'$'+CL:null,BLUE]]);
+ hud([['OPEN',t>=at(5)+0.3?'$'+OP:null],['HIGH',reached(0.35)?'$'+HI:null,GREEN],['LOW',reached(0.7)?'$'+LOW:null,RED],['CLOSE',reached(1)&&t>=at(9)+1?'$'+CL:null,BLUE]],P(t,5,0.5));
  title(t,'What is a','candle?',3);
  // storybook icon (chunks 1-2)
  const bk=SPAN(t,1,3);if(bk>0){x.save();x.globalAlpha=bk;x.translate(540,900);x.rotate(-0.03);x.fillStyle=BLUE;rr(-230,-120,220,240,10);x.fill();rr(10,-120,220,240,10);x.fill();x.fillStyle='#F8F4EA';rr(-215,-105,195,210,6);x.fill();rr(25,-105,195,210,6);x.fill();

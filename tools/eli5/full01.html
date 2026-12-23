@@ -65,13 +65,12 @@ function candle(i,d,live){const xx=X(i),w=cw*0.66;const up=d.c>=d.o;const col=up
  const y1=Y(Math.max(d.o,d.c)),y2=Y(Math.min(d.o,d.c));x.fillStyle=col;x.fillRect(xx-w/2,y1,w,Math.max(3,y2-y1));if(live){x.save();x.globalAlpha=.35+.25*Math.sin(Date.now?0:0);x.restore()}}
 function draw(t){x.setTransform(1,0,0,1,0,0);if(!paper)makePaper();x.drawImage(paper,0,0);
  // header + HUD strip (updates like a live dashboard)
- txt('TRADING, EXPLAINED SIMPLY · EPISODE 1',90,160,'26px PH',GRAY);
  const L=liveState(t);const curD=L.done?D[N-1]:partial(D[L.k],L.f,L.k);const showLive=t>=FS();
  const tm=k=>{const m=30+k*5;return `${9+Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
  const story=t<at(15)?(t<FS()?'—':(L.k<4?'starting':L.k<10?'going up':L.k<15?'resting':'going up again')):(L.k<4?'starting':L.k<10?'going up':L.k<15?'resting':'going up again');
- x.save();x.fillStyle='rgba(255,253,246,.9)';rr(80,186,920,62,12);x.fill();x.strokeStyle='#D9CFB8';x.lineWidth=2;x.stroke();x.restore();
+ const ha=P(t,3,0.5);x.save();x.globalAlpha=ha;x.fillStyle='rgba(255,253,246,.9)';rr(80,186,920,62,12);x.fill();x.strokeStyle='#D9CFB8';x.lineWidth=2;x.stroke();x.restore();
  const hud=[['TIME',showLive?tm(L.k):'—'],['PRICE',showLive?'$'+curD.c.toFixed(2):'—'],['STORY',showLive?story:'—']];
- hud.forEach(([k,v],j)=>{const X0=104+j*300;txt(k,X0,214,'22px PH',GRAY);txt(v,X0,240,'30px PM',j===2?(story==='resting'?GOLD:GREEN):INK)});
+ hud.forEach(([k,v],j)=>{const X0=104+j*300;txt(k,X0,214,'22px PH',GRAY,'left',ha);txt(v,X0,240,'30px PM',j===2?(story==='resting'?GOLD:GREEN):INK,'left',ha)});
  // title before candles start
  const tA=ease((t-0.2)/0.5)*(1-P(t,3,0.5));if(tA>0){x.save();x.globalAlpha=tA;x.font='88px PM';x.textAlign='center';const w=x.measureText('What is a chart?').width;x.fillStyle=YEL;x.save();x.translate(540-w/2-16,600);x.rotate(-0.012);x.fillRect(0,0,w+32,86);x.restore();x.fillStyle=INK;x.fillText('What is a',540-x.measureText('chart?').width/2-10,670);x.fillStyle=RED;x.fillText('chart?',540+x.measureText('What is a ').width/2,670);x.restore()
   // little diary icon

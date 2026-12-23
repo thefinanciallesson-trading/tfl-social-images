@@ -28,7 +28,6 @@ const TH=[[0,'9:30'],[1,'10:30'],[2,'11:30'],[3,'12:30']];
 const step=Math.max(0.5,Math.round((hi-lo)/6*2)/2);
 const EP={n:5,draw(t){
  const ph=t<at(3)?0:t<at(5)?1:t<at(8)?2:t<at(10)?3:4;
- hud([['TIMEFRAME',[null,'1 hour','15 min','1 min','all three'][ph],BLUE],['EACH CANDLE',[null,'60 minutes','15 minutes','1 minute','—'][ph]],['MAP',[null,'country','city','streets','same map'][ph],GREEN]]);
  title(t,'What is a','timeframe?',3);
  // map + magnifier (chunks 1-2)
  const mp=SPAN(t,1,3);if(mp>0){x.save();x.globalAlpha=mp;x.translate(540,920);x.rotate(-0.03);x.fillStyle='#E9E1C8';rr(-260,-160,520,320,14);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();

@@ -24,8 +24,8 @@ let paper;function makePaper(){const p=document.createElement('canvas');p.width=
  g.strokeStyle='#C9D6E6';g.lineWidth=2;for(let y=170;y<1880;y+=48){g.beginPath();g.moveTo(24,y);g.lineTo(1056,y);g.stroke()}
  g.strokeStyle='rgba(200,66,59,.35)';g.beginPath();g.moveTo(60,24);g.lineTo(60,1896);g.stroke();paper=p}
 function header(n){txt('TRADING, EXPLAINED SIMPLY · EPISODE '+n,90,160,'26px PH',GRAY)}
-function hud(items){x.save();x.fillStyle='rgba(255,253,246,.92)';rr(80,186,920,62,12);x.fill();x.strokeStyle='#D9CFB8';x.lineWidth=2;x.stroke();x.restore();
- const W=920/items.length;items.forEach(([k,v,col],j)=>{const X0=104+j*W;txt(k,X0,214,'22px PH',GRAY);txt(v||'—',X0,240,'30px PM',col||INK)})}
+function hud(items,a=1){if(a<=0)return;x.save();x.globalAlpha=a;x.fillStyle='rgba(255,253,246,.92)';rr(80,186,920,62,12);x.fill();x.strokeStyle='#D9CFB8';x.lineWidth=2;x.stroke();x.restore();
+ const W=920/items.length;items.forEach(([k,v,col],j)=>{const X0=104+j*W;txt(k,X0,214,'22px PH',GRAY,'left',a);txt(v||'—',X0,240,'30px PM',col||INK,'left',a)})}
 function title(t,a,b,endIdx,y=670){const tA=ease((t-0.15)/0.5)*(endIdx==null?1:1-P(t,endIdx,0.5));if(tA<=0)return;x.save();x.globalAlpha=tA;x.font='88px PM';const wa=x.measureText(a+' ').width,wb=x.measureText(b).width,W=wa+wb;
  x.save();x.fillStyle=YEL;x.translate(540-W/2-16,y-70);x.rotate(-0.012);x.fillRect(0,0,W+32,86);x.restore();x.fillStyle=INK;x.textAlign='left';x.fillText(a,540-W/2,y);x.fillStyle=RED;x.fillText(b,540-W/2+wa,y);x.restore()}
 // ---------- chart helper ----------
@@ -51,4 +51,12 @@ function caption(t){const L=SC.find(l=>t>=l.t0&&t<l.t1);if(!L)return;const a=cla
  x.fillStyle='rgba(0,0,0,.18)';rr(540-w/2+5,Y0+6,w,H,22);x.fill();x.fillStyle='#FFFFFF';rr(540-w/2,Y0,w,H,22);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();
  x.fillStyle=INK;x.textAlign='center';x.save();x.translate(540,Y0+76);const s=0.9+0.1*ease((t-L.t0)/0.15);x.scale(s,s);x.fillText(L.tx,0,0);x.restore();x.restore()}
 function watermark(){x.save();x.globalAlpha=0.35;x.font='40px PM';x.fillStyle='#8B8170';x.textAlign='center';x.fillText('www.thefinanciallesson.com',540,1500);x.restore()}
-function draw(t){x.setTransform(1,0,0,1,0,0);if(!paper)makePaper();x.drawImage(paper,0,0);header(EP.n);EP.draw(t);caption(t);watermark()}
+function draw(t){x.setTransform(1,0,0,1,0,0);if(!paper)makePaper();x.drawImage(paper,0,0);EP.draw(t);caption(t);watermark()}
+// candles that follow waypoints [[i,price],...]
+function wp(points,seed=0,vol=0.35,wick=0.35){const n=points[points.length-1][0]+1;const D=[];let p=points[0][1];
+ for(let i=0;i<n;i++){let k=0;while(k<points.length-2&&i>points[k+1][0])k++;const [i0,v0]=points[k],[i1,v1]=points[k+1];const base=i1===i0?v1:lerp(v0,v1,(i-i0)/(i1-i0));
+  const o=p;let cl=base+(rnd(i*7+seed)-.5)*vol;if(points.some(q=>q[0]===i))cl=points.find(q=>q[0]===i)[1];
+  D.push({o,c:cl,h:Math.max(o,cl)+0.08+rnd(i+seed+40)*wick,l:Math.min(o,cl)-0.08-rnd(i+seed+80)*wick});p=cl}return D}
+function grow(t,t0,dur,n){return Math.min(n,Math.floor(clamp((t-t0)/dur,0,1)*n)+1)}
+function dot(X,Y,col,a,r=11){if(a<=0)return;x.save();x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.restore()}
+function poly(pts,col,a,lw=5,dash=null){if(a<=0||pts.length<2)return;x.save();x.globalAlpha=a;x.strokeStyle=col;x.lineWidth=lw;x.lineJoin='round';if(dash)x.setLineDash(dash);x.beginPath();pts.forEach(([X,Y],i)=>i?x.lineTo(X,Y):x.moveTo(X,Y));x.stroke();x.restore()}

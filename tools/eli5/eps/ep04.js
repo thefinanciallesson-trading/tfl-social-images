@@ -23,7 +23,6 @@ const T=[[0,'9:30'],[6,'10:00'],[12,'10:30']];
 function run(D,t0,dur,a){const n=Math.min(D.length,Math.floor(clamp((t-t0)/dur,0,1)*D.length)+1);return n}
 const EP={n:4,draw(t){
  const ph=t<at(2)?0:t<at(6)?1:t<at(10)?2:t<at(12)?3:4;
- hud([['TRADE',ph===1?'LONG':ph===2?'SHORT':ph===4?'LONG':null,ph===2?RED:GREEN],['YOU THINK',ph===1||ph===4?'up':ph===2?'down':null,ph===2?RED:GREEN],['RESULT',ph===1&&t>=at(5)+0.8?'gain':ph===2&&t>=at(9)+0.8?'gain':ph===4&&t>=at(13)?'loss':null,ph===4?RED:GREEN]]);
  title(t,'Long or','short?',2);
  const two=SPAN(t,1,2);if(two>0){pill('LONG ↑',360,900,GREEN,'#fff',two,60);pill('SHORT ↓',720,900,RED,'#fff',two,60)}
  const seg=(D,ci,cj,entryIdx,exitIdx,first,second,zoneCol,zoneLab,ce,cx,stopAt)=>{const a=SPAN(t,ci,cj,0.4);if(a<=0)return;C.frame(a,2,T);

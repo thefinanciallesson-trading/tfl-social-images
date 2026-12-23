@@ -26,8 +26,6 @@ const C2=chart({x0:100,x1:860,y0:420,y1:1110,lo,hi,n:24});
 const EP={n:3,draw(t){
  const part2=t>=at(8);
  const ctrl=!part2?null:(t<at(9)?null:t<at(11)?['buyers',GREEN]:t<at(13)?['sellers',RED]:['nobody yet',GOLD]);
- if(!part2)hud([['CANDLE',t<at(2)?null:t<at(4)?'green':'red',t<at(4)?GREEN:RED],['OPEN',t<at(3)?null:t<at(5)?'$'+G.o:'$'+R.o],['CLOSE',t<at(3)?null:t<at(5)?'$'+G.c:'$'+R.c],['PRICE WENT',t<at(2)?null:t<at(4)?'up':'down',t<at(4)?GREEN:RED]]);
- else hud([['CANDLES',ctrl?(ctrl[0]==='buyers'?'mostly green':ctrl[0]==='sellers'?'mostly red':'mixed'):null],['IN CONTROL',ctrl?ctrl[0]:null,ctrl?ctrl[1]:INK]]);
  // title: two colored words
  const tA=ease((t-0.15)/0.5)*(1-P(t,2,0.5));if(tA>0){x.save();x.globalAlpha=tA;x.font='92px PM';x.textAlign='center';x.fillStyle=YEL;x.save();x.translate(150,560);x.rotate(-0.012);x.fillRect(0,0,780,170);x.restore();
   x.fillStyle=GREEN;x.fillText('GREEN',540,648);x.fillStyle=INK;x.font='60px PM';x.fillText('vs',540,710);x.restore();txt('RED',540,800,'92px PM',RED,'center',tA);
