@@ -15,7 +15,7 @@ const CH=["What is RSI?",
  "Next time: MACD."];
 chunks(CH);
 const ALL=wp([[0,104],[14,104.6],[18,104.2],[28,110.5],[31,110.2],[34,109.8],[44,103.2],[48,103.4],[52,104.6],[56,103.8],[60,104.7],[63,104.1]],21,0.45,0.25);
-const R=[];{let g=0,l=0;for(let i=1;i<ALL.length;i++){const ch=ALL[i].c-ALL[i-1].c;const up=Math.max(ch,0),dn=Math.max(-ch,0);if(i<=14){g+=up/14;l+=dn/14}else{g=(g*13+up)/14;l=(l*13+dn)/14}R[i]=i<14?50:100-100/(1+g/Math.max(l,1e-6))}}
+const R=[];{let g=0,l=0;for(let i=1;i<ALL.length;i++){const ch=ALL[i].c-ALL[i-1].c;const up=Math.max(ch,0),dn=Math.max(-ch,0);if(i<=9){g+=up/9;l+=dn/9}else{g=(g*8+up)/9;l=(l*8+dn)/9}R[i]=i<9?50:100-100/(1+g/Math.max(l,1e-6))}}
 const OFF=14;const D=ALL.slice(OFF),RS=R.slice(OFF);const N=D.length;
 const lo=Math.min(...D.map(d=>d.l))-0.4,hi=Math.max(...D.map(d=>d.h))+0.8;
 const C=chart({x0:100,x1:880,y0:400,y1:800,lo,hi,n:N,pad:1});

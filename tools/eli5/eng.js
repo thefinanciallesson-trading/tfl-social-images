@@ -60,3 +60,8 @@ function wp(points,seed=0,vol=0.35,wick=0.35){const n=points[points.length-1][0]
 function grow(t,t0,dur,n){return Math.min(n,Math.floor(clamp((t-t0)/dur,0,1)*n)+1)}
 function dot(X,Y,col,a,r=11){if(a<=0)return;x.save();x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.restore()}
 function poly(pts,col,a,lw=5,dash=null){if(a<=0||pts.length<2)return;x.save();x.globalAlpha=a;x.strokeStyle=col;x.lineWidth=lw;x.lineJoin='round';if(dash)x.setLineDash(dash);x.beginPath();pts.forEach(([X,Y],i)=>i?x.lineTo(X,Y):x.moveTo(X,Y));x.stroke();x.restore()}
+function emaArr(v,n){const k=2/(n+1);let e=v[0];return v.map(z=>e=z*k+e*(1-k))}
+function vwapArr(D,start,V){const out=[];let pv=0,vv=0;D.forEach((d,i)=>{if(i<start){out.push(null);return}const vol=V?V[i]:1;pv+=(d.h+d.l+d.c)/3*vol;vv+=vol;out.push(pv/vv)});return out}
+// draw an EMA line (white gets a gray outline so it shows on paper)
+function emaLine(C,arr,col,a,lw=5,from=0,to=null){const pts=[];const e=to==null?arr.length:to;for(let i=from;i<e;i++)if(arr[i]!=null)pts.push([C.X(i),C.Y(arr[i])]);if(col==='#FFFFFF'){poly(pts,'#9A9A9A',a,lw+4)}poly(pts,col,a,lw)}
+const RB={5:RED,8:ORANGE,13:'#E8C21E',24:'#222222',110:'#2F6DB5',250:'#FFFFFF'};

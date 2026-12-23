@@ -16,7 +16,7 @@ const CH=["What is MACD?",
 chunks(CH);
 const ALL=wp([[0,103],[30,103.3],[44,108.5],[52,109.6],[58,109.2],[70,104.2],[79,103.6]],31,0.35,0.2);
 const ema=(arr,n)=>{const k=2/(n+1);let e=arr[0];return arr.map(v=>e=v*k+e*(1-k))};
-const cl=ALL.map(d=>d.c);const E12=ema(cl,12),E26=ema(cl,26);const M=E12.map((v,i)=>v-E26[i]);const S=ema(M,9);const H=M.map((v,i)=>v-S[i]);
+const cl=ALL.map(d=>d.c);const E12=ema(cl,8),E26=ema(cl,21);const M=E12.map((v,i)=>v-E26[i]);const S=ema(M,5);const H=M.map((v,i)=>v-S[i]);
 const OFF=28;const D=ALL.slice(OFF),MM=M.slice(OFF),SS=S.slice(OFF),HH=H.slice(OFF);const N=D.length;
 const lo=Math.min(...D.map(d=>d.l))-0.4,hi=Math.max(...D.map(d=>d.h))+0.8;
 const C=chart({x0:100,x1:880,y0:400,y1:790,lo,hi,n:N,pad:1});
