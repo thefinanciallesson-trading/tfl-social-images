@@ -33,7 +33,7 @@ const EP={n:18,draw(t){
   x.save();x.globalAlpha=ca;x.fillStyle='rgba(47,109,181,.06)';x.fillRect(C.x0,MY0-10,C.x1-C.x0+14,MY1-MY0+20);x.strokeStyle=GRAY;x.lineWidth=3;x.beginPath();x.moveTo(C.x0,my(0));x.lineTo(C.x1+14,my(0));x.stroke();x.restore();txt('0',C.x1+26,my(0)+11,'30px PH',GRAY,'left',ca);txt('MACD',C.x0+10,MY0+28,'30px PM',BLUE,'left',ca);
   for(let i=0;i<Math.min(n,N);i++){const v=HH[i];x.save();x.globalAlpha=ca*0.55;x.fillStyle=v>=0?GREEN:RED;const y0=my(0),y1=my(v*1.6);x.fillRect(C.X(i)-C.cw*0.3,Math.min(y0,y1),C.cw*0.6,Math.abs(y1-y0));x.restore()}
   poly(MM.slice(0,Math.min(n,N)).map((v,i)=>[C.X(i),my(v)]),BLUE,ca,5);poly(SS.slice(0,Math.min(n,N)).map((v,i)=>[C.X(i),my(v)]),ORANGE,ca,4);
-  const g1=SPAN(t,3,5);if(g1>0){hbox(C.X(Math.max(0,iMax-10))-10,MY0,C.X(iMax)+10,my(0)+6,GREEN,g1);pill('SPEEDING UP',C.X(iMax-5),MY0-30,GREEN,'#fff',P(t,4,0.4)*g1,26)}
+  const g1=SPAN(t,3,5);if(g1>0){const e=Math.min(n-1,iMax);hbox(C.X(Math.max(0,e-10))-10,MY0,C.X(e)+10,my(0)+6,GREEN,g1*P(t,4,0.4));pill('SPEEDING UP',C.X(Math.max(5,e-5)),MY0-30,GREEN,'#fff',P(t,4,0.4)*g1,26)}
   const g2=SPAN(t,5,7);if(g2>0&&n>iMax+4){hbox(C.X(iMax)-10,MY0,C.X(Math.min(iCross+2,N-1))+10,my(0)+6,GOLD,g2);pill('SLOWING DOWN',C.X(iMax+4),MY0-30,GOLD,'#fff',P(t,6,0.4)*g2,26)}
   const ab=SPAN(t,7,9);if(ab>0){x.save();x.globalAlpha=ab*0.12;x.fillStyle=GREEN;x.fillRect(C.x0,MY0-10,C.x1-C.x0+14,my(0)-MY0+10);x.restore();pill('ABOVE 0: push is up',C.x0+10,MY0-30,GREEN,'#fff',ab,26,'left')}
   const be=SPAN(t,9,10);if(be>0){x.save();x.globalAlpha=be*0.12;x.fillStyle=RED;x.fillRect(C.x0,my(0),C.x1-C.x0+14,MY1+10-my(0));x.restore();pill('BELOW 0: push is down',C.x0+10,MY1+40,RED,'#fff',be,26,'left')}
