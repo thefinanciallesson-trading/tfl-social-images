@@ -65,3 +65,9 @@ function vwapArr(D,start,V){const out=[];let pv=0,vv=0;D.forEach((d,i)=>{if(i<st
 // draw an EMA line (white gets a gray outline so it shows on paper)
 function emaLine(C,arr,col,a,lw=5,from=0,to=null){const pts=[];const e=to==null?arr.length:to;for(let i=from;i<e;i++)if(arr[i]!=null)pts.push([C.X(i),C.Y(arr[i])]);if(col==='#FFFFFF'){poly(pts,'#9A9A9A',a,lw+4)}poly(pts,col,a,lw)}
 const RB={5:RED,8:ORANGE,13:'#E8C21E',24:'#222222',110:'#2F6DB5',250:'#FFFFFF'};
+// Rainbow data set: warm-up history so the slow EMAs and the futures VWAP are realistic, then a display window
+function rmmSet(pts,seed,o={}){const warm=o.warm||300,p0=pts[0][1];const full=[[0,p0+(o.wd||0.8)],[Math.floor(warm*0.5),p0+(o.wm||-0.4)],[warm-1,p0]].concat(pts.map(([i,v])=>[i+warm,v]));
+ const A=wp(full,seed,o.vol||0.35,o.wick||0.25);const V=A.map((d,i)=>0.6+rnd(i+seed*3)*0.8);const cl=A.map(d=>d.c);const E={};[5,8,13,24,110,250].forEach(n=>E[n]=emaArr(cl,n).slice(warm));
+ const PV=vwapArr(A,warm-(o.pa||80),V).slice(warm),CV=vwapArr(A,warm+(o.ca==null?4:o.ca),V).slice(warm);return {D:A.slice(warm),E,PV,CV,N:A.length-warm}}
+function vwapLines(C,S,a,n,labels=true,cyanName='NY VWAP'){const e=n==null?S.N:Math.min(n,S.N);emaLine(C,S.PV,PINK,a,5,0,e);emaLine(C,S.CV,CYAN,a,5,0,e);
+ if(labels&&a>0){const i=e-1;const yp=C.Y(S.PV[i]),yc=S.CV[i]!=null?C.Y(S.CV[i]):yp+60;const sep=Math.abs(yp-yc)<44?(yp<yc?-1:1)*(44-Math.abs(yp-yc))/2:0;pill('FUTURES VWAP',C.x1+18,yp+sep,PINK,'#fff',a,20,'left');if(S.CV[i]!=null)pill(cyanName,C.x1+18,yc-sep,CYAN,'#fff',a,20,'left')}}
