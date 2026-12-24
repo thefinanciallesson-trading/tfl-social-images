@@ -67,7 +67,7 @@ function shield(X,Y,s,a){if(a<=0)return;x.save();x.globalAlpha=a;x.translate(X,Y
  x.fillStyle='#fff';rr(-48,-10,96,80,12);x.fill();x.strokeStyle='#fff';x.lineWidth=14;x.beginPath();x.arc(0,-12,32,Math.PI,0);x.stroke();x.fillStyle=BLUE;x.beginPath();x.arc(0,22,11,0,7);x.fill();x.fillRect(-5,22,10,26);x.restore()}
 function money(v){if(v>=1e6)return '$'+(v/1e6).toFixed(v>=1e7?1:2).replace(/\.?0+$/,'')+'M';if(v>=1e3)return '$'+Math.round(v/1e3)+'K';return '$'+Math.round(v)}
 function moneyFull(v){return '$'+Math.round(v).toLocaleString('en-US')}
-function disc(){txt('Educational only · Not financial or tax advice',540,108,'30px PH','#8B8170','center',0.85)}
+function disc(){txt('Educational only · Not financial or tax advice',540,92,'28px PH','#8B8170','center',0.85);txt('www.thefinanciallesson.com',540,134,'32px PM','#8B8170','center',0.6)}
 // growth table
 const V2=[1000];for(let a=1;a<=65;a++)V2[a]=V2[a-1]*1.08+(a<=18?5000:0);
 const V1=[1000];for(let a=1;a<=65;a++)V1[a]=V1[a-1]*1.08;
