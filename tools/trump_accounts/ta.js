@@ -50,6 +50,7 @@ const CH=[
 "Others will enter adulthood with nearly two decades of wealth-building already behind them.",
 "That's the difference I want you to understand."];
 {let t0=0.6;SC=CH.map(s=>{const w=s.split(' ').length,n=(s.match(/\d[\d,.]*/g)||[]).length;const d=Math.max(1.7,w/2.5+n*0.35+0.6);const L={tx:s,t0,t1:t0+d};t0+=d;return L});window.DUR=t0+1.8}
+const cue=(k,j,def)=>(window.CUE&&window.CUE[k])?window.CUE[k][j]:def;
 const SA=(t,s,e)=>ease((t-at(s)+0.1)/0.45)*(e==null?1:1-ease((t-at(e)+0.35)/0.35));
 const loc=(t,i)=>t-at(i), dur=i=>SC[i].t1-SC[i].t0;
 function fit(s,X,Y,size,maxW,col=INK,al='center',a=1,font='PM'){if(a<=0)return;x.save();let f=size;x.font=`${f}px ${font}`;while(x.measureText(s).width>maxW&&f>20){f-=2;x.font=`${f}px ${font}`}x.globalAlpha=a;x.fillStyle=col;x.textAlign=al;x.fillText(s,X,Y);x.restore();return f}
@@ -84,10 +85,10 @@ const EP={draw(t){disc();
  fit('What exactly is a',540,740,70,900,INK,'center',a);hl('Trump Account?',540,850,100,a);fit('…and how could it help your child?',540,980,56,920,GRAY,'center',a*P(t,2,0.5)*ease((loc(t,2)-1.8)/0.5),'PM')}}
 // C — definition + $1,000
 {const a=SA(t,3,5);if(a>0){card(90,170,900,420,a);fit('Tax-advantaged',540,265,72,820,INK,'center',a);fit('investment account',540,345,72,820,BLUE,'center',a);
- const r1=a*ease((loc(t,3)-1.6)/0.4),r2=a*ease((loc(t,3)-3.0)/0.4);check(170,440,r1);fit('For children under 18',215,458,50,720,INK,'left',r1,'PM');check(170,525,r2);fit('Valid Social Security number',215,543,50,720,INK,'left',r2,'PM');
+ const r1=a*ease((t-cue('c3',0,at(3)+1.6))/0.4),r2=a*ease((t-cue('c3',1,at(3)+3.0))/0.4);check(170,440,r1);fit('For children under 18',215,458,50,720,INK,'left',r1,'PM');check(170,525,r2);fit('Valid Social Security number',215,543,50,720,INK,'left',r2,'PM');
  const b=a*P(t,4,0.5);pill('U.S. citizen · born 2025–2028',540,660,BLUE,'#fff',b,42);
- const drop=ease((loc(t,4)-1.4)/0.9);jar(540,1110,300,260,0.12+0.3*drop,b,"Your child's account");coin(540,lerp(760,960,drop),80,b*(1-ease((loc(t,4)-2.4)/0.3)),'$1,000');
- const c=b*ease((loc(t,4)-2.3)/0.4);pill('+$1,000',540,930,GREEN,'#fff',c,58);fit('one-time government contribution',540,1235,40,900,GRAY,'center',c,'PH')}}
+ const L4=t-cue('c4',0,at(4));const drop=ease((L4-1.4)/0.9);jar(540,1110,300,260,0.12+0.3*drop,b,"Your child's account");coin(540,lerp(760,960,drop),80,b*(1-ease((L4-2.4)/0.3)),'$1,000');
+ const c=b*ease((L4-2.3)/0.4);pill('+$1,000',540,930,GREEN,'#fff',c,58);fit('one-time government contribution',540,1235,40,900,GRAY,'center',c,'PH')}}
 // D — contributors + employer
 {const a=SA(t,5,7);if(a>0){const who=[['Parents',BLUE],['Grandparents',PURPLE],['Friends',ORANGE],['Family',PINK]];
  who.forEach(([n,col],k)=>{const X=180+k*240,b=a*ease((loc(t,5)-k*0.45)/0.4);person(X,330,1.2,col,b);fit(n,X,430,40,230,INK,'center',b,'PH');arrow(X,460,540+(X-540)*0.25,600,b*ease((loc(t,5)-1.6)/0.6),'#9A9A9A',5)});
@@ -105,10 +106,10 @@ const EP={draw(t){disc();
 {const a=SA(t,9,13);if(a>0){hl("What's happening",540,230,80,a);
  const b=a*P(t,10,0.5);card(90,300,900,300,b);if(b>0){x.save();x.globalAlpha=b;x.fillStyle=RED;rr(120,330,170,170,16);x.fill();x.fillStyle='#fff';rr(120,380,170,120,0);x.fill();x.restore();fit('DEC',205,368,34,150,'#fff','center',b);fit('21',205,478,90,150,INK,'center',b)}
  fit('SpaceX + Elon Musk',320,380,50,640,INK,'left',b);fit('2 shares of SpaceX stock each',320,445,42,640,BLUE,'left',b,'PM');
- const cnt=Math.round(9.2e6*ease((loc(t,10)-2.0)/2.0));fit('→ '+(cnt>=9.2e6?'9.2 million':cnt.toLocaleString('en-US'))+' children',320,520,50,640,GREEN,'left',b*ease((loc(t,10)-1.8)/0.3));fit('in claimed accounts',320,570,34,640,GRAY,'left',b*ease((loc(t,10)-3.5)/0.4),'PH');
+ const L10=t-cue('c10',0,at(10));const cnt=Math.round(9.2e6*ease((L10-2.0)/1.2));fit('→ '+(cnt>=9.2e6?'9.2 million':cnt.toLocaleString('en-US'))+' children',320,520,50,640,GREEN,'left',b*ease((L10-1.8)/0.3));fit('in claimed accounts',320,570,34,640,GRAY,'left',b*ease((L10-3.5)/0.4),'PH');
  const c=a*P(t,11,0.5);card(90,640,900,230,c);fit('Michael and Susan Dell',540,715,50,840,INK,'center',c);hl('$6.25 billion pledged',540,800,62,c,'#BFE6CB');fit('to support millions of children',540,850,36,840,GRAY,'center',c,'PH');
  const d=a*P(t,12,0.5);card(90,910,900,260,d,GOLD,'#FFF8E2');fit('+ Qualifying philanthropic gifts',540,985,46,840,INK,'center',d);
- fit("don't count toward",540,1060,56,840,INK,'center',d*ease((loc(t,12)-1.6)/0.4));fit('the $5,000 yearly limit',540,1130,56,840,RED,'center',d*ease((loc(t,12)-1.6)/0.4))}}
+ fit("don't count toward",540,1060,56,840,INK,'center',d*ease((t-cue('c12',0,at(12)+1.6))/0.4));fit('the $5,000 yearly limit',540,1130,56,840,RED,'center',d*ease((t-cue('c12',0,at(12)+1.6))/0.4))}}
 // G — why early / numbers
 {const a=SA(t,13,15);if(a>0){fit('Why starting',540,500,90,900,INK,'center',a);hl('EARLY',540,640,150,a);fit('is so significant',540,770,80,900,INK,'center',a);
  const b=a*P(t,14,0.4);pill("Let's talk numbers",540,960,INK,'#fff',b,64)}}
@@ -144,14 +145,14 @@ const EP={draw(t){disc();
   pill(moneyFull(cur),clamp(X(age),230,740),Y(cur)-48<C.y0+90?Y(cur)+60:Y(cur)-48,'#fff',GREEN,a,34)}}}
 // J — disclaimer
 {const a=SA(t,26,27);if(a>0){card(110,300,860,700,a,GOLD,'#FFF8E2');hl('Hypothetical',540,440,96,a);fit('projections',540,540,80,800,INK,'center',a);
- [['Not guaranteed returns',0.9],['Taxes not included',2.4],['Fees not included',3.0],['Inflation not included',3.6]].forEach(([s,d],k)=>{const b=a*ease((loc(t,26)-d)/0.35);cross(220,660+k*85,b,1);fit(s,270,678+k*85,50,660,INK,'left',b)})}}
+ [['Not guaranteed returns',0.9],['Taxes not included',2.4],['Fees not included',3.0],['Inflation not included',3.6]].forEach(([s,d],k)=>{const b=a*ease((t-cue('c26',k,at(26)+d))/0.35);cross(220,660+k*85,b,1);fit(s,270,678+k*85,50,660,INK,'left',b)})}}
 // K — plan timeline
 {const a=SA(t,27,32);if(a>0){hl('A potential plan',540,230,84,a);
  const ST=[[28,'Birth → 18',GREEN,['Claim the account','Contribute what you can afford','Let compound growth work'],[0.3,2.2,4.4]],[29,'18 → 24',BLUE,['Stay invested'],[1.0]],[31,'Age 24',PURPLE,['Evaluate a Roth IRA conversion'],[1.2]]];
  const YS=[320,680,1000];x.save();x.globalAlpha=a*P(t,28,0.4);x.strokeStyle='#C9C0AE';x.lineWidth=8;x.beginPath();x.moveTo(140,YS[0]+30);x.lineTo(140,YS[2]+40);x.stroke();x.restore();
  ST.forEach(([i,h,col,items,ds],k)=>{const b=a*P(t,i,0.4);const Y0=YS[k];if(b<=0)return;x.save();x.globalAlpha=b;x.fillStyle=col;x.beginPath();x.arc(140,Y0+30,26,0,7);x.fill();x.restore();pill(h,180,Y0+30,col,'#fff',b,42,'left');
-  items.forEach((s,j)=>{const c=b*ease((loc(t,i)-ds[j])/0.4);check(210,Y0+110+j*72,c,col,0.8);fit(s,255,Y0+126+j*72,44,700,INK,'left',c,'PM')})});
- const c=a*P(t,30,0.4);if(c>0){fit('Teach:',255,YS[1]+198,40,200,GRAY,'left',c,'PH');['Financial literacy','Investing','Tax planning'].forEach((s,j)=>pill(s,[255,560,770][j],YS[1]+240,'#fff',BLUE,c*ease((loc(t,30)-0.9-j*0.5)/0.3),30,'left'))}}}
+  items.forEach((s,j)=>{const c=b*ease((t-cue('c'+i,j,at(i)+ds[j]))/0.4);check(210,Y0+110+j*72,c,col,0.8);fit(s,255,Y0+126+j*72,44,700,INK,'left',c,'PM')})});
+ const c=a*P(t,30,0.4);if(c>0){fit('Teach:',255,YS[1]+198,40,200,GRAY,'left',c,'PH');['Financial literacy','Investing','Tax planning'].forEach((s,j)=>pill(s,[255,560,770][j],YS[1]+240,'#fff',BLUE,c*ease((t-cue('c30',j,at(30)+0.9+j*0.5))/0.3),30,'left'))}}}
 // L — why 24
 {const a=SA(t,32,35);if(a>0){hl('Why age 24?',540,250,96,a);fit('The kiddie tax generally',540,380,58,900,INK,'center',a*ease((loc(t,32)-1.0)/0.4));fit('no longer applies',540,455,58,900,GREEN,'center',a*ease((loc(t,32)-1.0)/0.4));
  const b=a*P(t,33,0.4),c=a*P(t,34,0.4);card(90,540,430,420,c,'#9A9A9A','#F1EEE6');card(560,540,430,420,b,GREEN);
@@ -159,21 +160,21 @@ const EP={draw(t){disc();
  fit('At 24+',775,610,46,380,GREEN,'center',b);person(775,770,1.1,GREEN,b);fit("Taxed on the child's",775,860,36,390,INK,'center',b,'PH');fit('OWN rate',775,915,44,390,GREEN,'center',b);
  fit('*Kiddie tax can apply through 18, or through 23 for full-time students',540,1020,30,940,GRAY,'center',c,'PH')}}
 // M — partial conversions
-{const a=SA(t,35,38);if(a>0){card(110,180,860,300,a,RED,'#FDECEA');fit('Convert ~$303,000',540,265,62,800,INK,'center',a);fit('in ONE year?',540,340,62,800,INK,'center',a);hl('= a big tax bill',540,440,66,a*ease((loc(t,35)-2.0)/0.4),'#F6C9C4',RED);
+{const a=SA(t,35,38);if(a>0){card(110,180,860,300,a,RED,'#FDECEA');fit('Convert ~$303,000',540,265,62,800,INK,'center',a);fit('in ONE year?',540,340,62,800,INK,'center',a);hl('= a big tax bill',540,440,66,a*ease((t-cue('c35',0,at(35)+2.0))/0.4),'#F6C9C4',RED);
  const b=a*P(t,36,0.4);if(b>0){const n=Math.min(4,Math.floor(clamp((loc(t,36)-0.8)/0.75,0,4)));const f=n/4;jar(250,900,250,300,0.85*(1-f)+0.05,b,'Traditional',GOLD);jar(830,900,250,300,0.85*f,b,'Roth IRA',GREEN);
   for(let k=0;k<4;k++){const c=b*(k<n?1:0.25);pill('Year '+(k+1),540,600+k*80,k<n?BLUE:'#fff',k<n?'#fff':BLUE,c,32)}
   fit('Partial conversions, lower-income years',540,1035,40,920,INK,'center',b*ease((loc(t,36)-3.0)/0.4),'PM')}
  const c=a*P(t,37,0.4);check(150,1100,c,GREEN,0.8);fit('No yearly dollar limit',190,1114,36,330,INK,'left',c,'PM');const d=a*ease((loc(t,37)-2.2)/0.4);check(560,1100,d,GREEN,0.8);fit('No earned income needed',600,1114,36,370,INK,'left',d,'PM')}}
 // N — Roth growth + tax pro
 {const a=SA(t,38,40);if(a>0){fit('Once converted…',540,240,62,900,GRAY,'center',a);jar(540,700,320,360,0.25+0.6*ease((loc(t,38)-0.5)/2.5),a,'Roth IRA keeps growing',GREEN);
- hl('Qualified withdrawals: tax-free',540,870,58,a*ease((loc(t,38)-2.6)/0.4),'#BFE6CB');
+ hl('Qualified withdrawals: tax-free',540,870,58,a*ease((t-cue('c38',0,at(38)+2.6))/0.4),'#BFE6CB');
  const b=a*P(t,39,0.4);card(130,940,820,200,b,BLUE);person(250,1060,1.0,BLUE,b);fit('Evaluate this with a',600,1025,48,600,INK,'center',b);fit('tax professional',600,1095,58,600,BLUE,'center',b)}}
 // O — security
 {const a=SA(t,40,41);if(a>0){shield(540,400,1.2,a*ease(loc(t,40)/0.5));
- [['Use the official platform',1.4],['Secure your account',2.8],['Turn on multifactor authentication',4.2]].forEach(([s,d],k)=>{const b=a*ease((loc(t,40)-d)/0.4);check(150,700+k*130,b,BLUE,1.1);fit(s,205,718+k*130,52,760,INK,'left',b,'PM')});
+ [['Use the official platform',1.4],['Secure your account',2.8],['Turn on multifactor authentication',4.2]].forEach(([s,d],k)=>{const b=a*ease((t-cue('c40',k,at(40)+d))/0.4);check(150,700+k*130,b,BLUE,1.1);fit(s,205,718+k*130,52,760,INK,'left',b,'PM')});
  fit('(where available)',205,1080,36,700,GRAY,'left',a*ease((loc(t,40)-4.6)/0.4),'PH')}}
 // P — amounts
-{const a=SA(t,41,43);if(a>0){const AM=[['$25 / month',GREEN],['$100 / month',BLUE],['$5,000 / year',PURPLE],['$0',GRAY]];AM.forEach(([s,col],k)=>{const b=a*ease((loc(t,41)-0.5-k*1.1)/0.35);pill(s,540,250+k*110,col,'#fff',b,54)});
+{const a=SA(t,41,43);if(a>0){const AM=[['$25 / month',GREEN],['$100 / month',BLUE],['$5,000 / year',PURPLE],['$0',GRAY]];AM.forEach(([s,col],k)=>{const b=a*ease((t-cue('c41',k,at(41)+0.5+k*1.1))/0.35);pill(s,540,250+k*110,col,'#fff',b,54)});
  const b=a*P(t,42,0.4);fit('Whatever the amount,',540,720,62,900,INK,'center',b);hl('START EARLY',540,860,120,b);fit('time does the heavy lifting',540,990,50,900,GRAY,'center',b*ease((loc(t,42)-0.8)/0.4),'PM')}}
 // Q — quote
 {const a=SA(t,43,44);if(a>0){card(90,330,900,560,a);fit('“',170,500,200,200,GOLD,'center',a);fit("You don't have to be",540,560,70,780,INK,'center',a);fit('wealthy',540,660,90,780,INK,'center',a);fit('to begin',540,760,70,780,INK,'center',a*ease((loc(t,43)-1.0)/0.4));hl('building wealth.',540,850,84,a*ease((loc(t,43)-1.0)/0.4),'#BFE6CB')}}
