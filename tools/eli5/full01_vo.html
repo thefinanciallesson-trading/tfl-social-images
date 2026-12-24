@@ -1,0 +1,113 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PM;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PermanentMarker-Regular.ttf)}
+@font-face{font-family:CV;src:url("file:///home/claude/tfl-social-images/tools/trading_nb/fonts/Caveat%5Bwght%5D.ttf");font-weight:400 700}
+@font-face{font-family:PH;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PatrickHand-Regular.ttf)}
+html,body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const INK='#2B2B2B',RED='#C8423B',GREEN='#2E9E5B',BLUE='#2F6DB5',GOLD='#C9A24A',YEL='#FFDD45',GRAY='#8B8B8B';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t,0,1);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
+const rnd=i=>{const s=Math.sin(i*12.9898+78.233)*43758.5453;return s-Math.floor(s)};
+function rr(X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+function txt(s,X,Y,font,col=INK,al='left',a=1){if(a<=0)return;x.save();x.globalAlpha=a;x.font=font;x.fillStyle=col;x.textAlign=al;x.fillText(s,X,Y);x.restore()}
+function arrow(x1,y1,x2,y2,p,col,lw=5){if(p<=0)return;const X=x1+(x2-x1)*p,Y=y1+(y2-y1)*p;x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;x.lineCap='round';x.beginPath();x.moveTo(x1,y1);x.lineTo(X,Y);x.stroke();
+ if(p>.9){const a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(X,Y);x.lineTo(X-22*Math.cos(a-.45),Y-22*Math.sin(a-.45));x.lineTo(X-22*Math.cos(a+.45),Y-22*Math.sin(a+.45));x.closePath();x.fill()}x.restore()}
+function pill(s,X,Y,bg,fg,a,size=34,al='center'){if(a<=0)return;x.save();x.globalAlpha=a;x.font=`${size}px PM`;const w=x.measureText(s).width+36,h=size+22;const x0=al==='center'?X-w/2:al==='right'?X-w:X;
+ x.fillStyle='rgba(0,0,0,.15)';rr(x0+4,Y-h/2+5,w,h,12);x.fill();x.fillStyle=bg;rr(x0,Y-h/2,w,h,12);x.fill();x.fillStyle=fg;x.textAlign='center';x.fillText(s,x0+w/2,Y+size*0.36);x.restore()}
+
+// ---------- caption chunks (a few words at a time; she reads these) ----------
+// each chunk: text, and what happens on the chart while it shows
+const CH=[
+ 'What is a chart?',
+ 'Think of it like a diary',
+ 'of what price did.',
+ 'Every few minutes,',
+ 'price writes down where it went.',
+ 'Each new mark gets added',
+ 'to the right side.',
+ 'So the left side',
+ 'is the past.',
+ 'And the right edge',
+ 'is right now.',
+ 'Up the right side',
+ 'is the price.',
+ 'Higher up means',
+ 'more expensive.',
+ 'Now read the story:',
+ 'price went up,',
+ 'took a little rest,',
+ 'then went up again.',
+ 'So a chart is just a diary',
+ 'of what price did.',
+ 'Next time: what is a candle?'];
+let t0=0.5;const SC=CH.map(s=>{const d=Math.max(1.5,s.split(' ').length/2.7+0.55);const L={tx:s,t0,t1:t0+d};t0+=d;return L});
+window.DUR=t0+1.0;const at=i=>SC[i].t0,P=(t,i,d=.5)=>ease((t-at(i))/d);
+// ---------- data: 28 candles ----------
+const N=22;const D=[];{let p=100;const drift=i=>i<4?0.05:(i<10?1.25:(i<15?-0.7:1.1));
+ for(let i=0;i<N;i++){const o=p;const cl=o+drift(i)+(rnd(i)-.5)*(i<4?0.9:1.3);const hi=Math.max(o,cl)+rnd(i+50)*0.5+0.12,lo=Math.min(o,cl)-rnd(i+90)*0.5-0.12;D.push({o,c:cl,h:hi,l:lo});p=cl}}
+const LO=Math.min(...D.map(d=>d.l))-0.5,HI=Math.max(...D.map(d=>d.h))+1.6;
+const CX0=80,CX1=880,CY0=320,CY1=1130;const cw=(CX1-CX0)/(N+2);
+const X=i=>CX0+cw*(i+0.5),Y=v=>CY1-(CY1-CY0)*(v-LO)/(HI-LO);
+// candles form from chunk 3 through chunk 18
+const FS=()=>at(3),FE=()=>at(18)+0.8;
+function liveState(t){const u=clamp((t-FS())/(FE()-FS()),0,1)*N;const k=Math.min(N-1,Math.floor(u)),f=u-k;return {k,f,done:u>=N}}
+function partial(d,f,i){// a candle still forming: close wanders toward final close
+ const path=d.o+(d.c-d.o)*ease(f)+Math.sin(f*9+i)*0.35*(1-f);const h=Math.max(d.o,path,d.o+(d.h-Math.max(d.o,d.c))*f+ (path>d.o?path-d.o:0)*0),l=Math.min(d.o,path);
+ return {o:d.o,c:path,h:Math.max(h,d.o+(d.h-Math.max(d.o,d.c))*f, path),l:Math.min(l,d.l+(d.o-d.l)*(1-f))}}
+// ---------- paper ----------
+let paper;function makePaper(){const p=document.createElement('canvas');p.width=1080;p.height=1920;const g=p.getContext('2d');
+ let gr=g.createLinearGradient(0,0,1080,1920);gr.addColorStop(0,'#A88E66');gr.addColorStop(1,'#8E7652');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+ for(let i=0;i<9000;i++){g.fillStyle=`rgba(${i%2?60:255},${i%2?40:240},${i%2?20:200},0.05)`;g.fillRect(rnd(i)*1080,rnd(i+7)*1920,2,2)}
+ g.fillStyle='rgba(0,0,0,.25)';g.fillRect(34,38,1024,1856);g.fillStyle='#F8F4EA';g.fillRect(24,24,1032,1872);
+ g.strokeStyle='#C9D6E6';g.lineWidth=2;for(let y=170;y<1880;y+=48){g.beginPath();g.moveTo(24,y);g.lineTo(1056,y);g.stroke()}
+ g.strokeStyle='rgba(200,66,59,.35)';g.beginPath();g.moveTo(60,24);g.lineTo(60,1896);g.stroke();paper=p}
+function candle(i,d,live){const xx=X(i),w=cw*0.66;const up=d.c>=d.o;const col=up?GREEN:RED;x.strokeStyle=col;x.lineWidth=4;x.beginPath();x.moveTo(xx,Y(d.h));x.lineTo(xx,Y(d.l));x.stroke();
+ const y1=Y(Math.max(d.o,d.c)),y2=Y(Math.min(d.o,d.c));x.fillStyle=col;x.fillRect(xx-w/2,y1,w,Math.max(3,y2-y1));if(live){x.save();x.globalAlpha=.35+.25*Math.sin(Date.now?0:0);x.restore()}}
+function draw(t){x.setTransform(1,0,0,1,0,0);if(!paper)makePaper();x.drawImage(paper,0,0);
+ // header + HUD strip (updates like a live dashboard)
+ const L=liveState(t);const curD=L.done?D[N-1]:partial(D[L.k],L.f,L.k);const showLive=t>=FS();
+ const tm=k=>{const m=30+k*5;return `${9+Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
+ const story=t<at(15)?(t<FS()?'—':(L.k<4?'starting':L.k<10?'going up':L.k<15?'resting':'going up again')):(L.k<4?'starting':L.k<10?'going up':L.k<15?'resting':'going up again');
+ const ha=P(t,3,0.5);x.save();x.globalAlpha=ha;x.fillStyle='rgba(255,253,246,.9)';rr(80,186,920,62,12);x.fill();x.strokeStyle='#D9CFB8';x.lineWidth=2;x.stroke();x.restore();
+ const hud=[['TIME',showLive?tm(L.k):'—'],['PRICE',showLive?'$'+curD.c.toFixed(2):'—'],['STORY',showLive?story:'—']];
+ hud.forEach(([k,v],j)=>{const X0=104+j*300;txt(k,X0,214,'22px PH',GRAY,'left',ha);txt(v,X0,240,'30px PM',j===2?(story==='resting'?GOLD:GREEN):INK,'left',ha)});
+ // title before candles start
+ const tA=ease((t-0.2)/0.5)*(1-P(t,3,0.5));if(tA>0){x.save();x.globalAlpha=tA;x.font='88px PM';x.textAlign='center';const w=x.measureText('What is a chart?').width;x.fillStyle=YEL;x.save();x.translate(540-w/2-16,600);x.rotate(-0.012);x.fillRect(0,0,w+32,86);x.restore();x.fillStyle=INK;x.fillText('What is a',540-x.measureText('chart?').width/2-10,670);x.fillStyle=RED;x.fillText('chart?',540+x.measureText('What is a ').width/2,670);x.restore()
+  // little diary icon
+  x.save();x.globalAlpha=ease((t-at(1))/0.5)*(1-P(t,3,0.5));x.translate(540,850);x.rotate(-0.04);x.fillStyle=BLUE;rr(-110,-80,220,160,12);x.fill();x.fillStyle='#F8F4EA';rr(-80,-32,160,60,8);x.fill();x.font='42px PM';x.fillStyle=INK;x.textAlign='center';x.fillText('DIARY',0,14);x.restore()}
+ // chart frame + right price axis
+ const fr=P(t,3,0.6);if(fr>0){x.save();x.globalAlpha=fr;x.strokeStyle='#9A9A9A';x.lineWidth=3;x.beginPath();x.moveTo(CX0,CY1+10);x.lineTo(CX1+14,CY1+10);x.moveTo(CX1+14,CY0-10);x.lineTo(CX1+14,CY1+10);x.stroke();
+  for(let v=Math.ceil(LO);v<=HI;v+=2){txt('$'+v,CX1+26,Y(v)+11,'30px PH','#7A7A7A','left',fr*(t>=at(11)?1:0.55));x.globalAlpha=fr*.25;x.setLineDash([6,8]);x.beginPath();x.moveTo(CX0,Y(v));x.lineTo(CX1+14,Y(v));x.stroke();x.setLineDash([]);x.globalAlpha=fr}
+  [0,6,12,18].forEach(k=>txt(tm(k),X(k),CY1+48,'28px PH','#7A7A7A','center',fr));x.restore()}
+ // candles
+ if(showLive){for(let i=0;i<Math.min(L.k,N);i++)candle(i,D[i]);if(!L.done)candle(L.k,curD,true);else candle(N-1,D[N-1]);
+  // live price tag on the right axis
+  const ty=Y(curD.c);x.save();x.setLineDash([4,6]);x.strokeStyle=BLUE;x.globalAlpha=.6;x.beginPath();x.moveTo(X(L.done?N-1:L.k),ty);x.lineTo(CX1+14,ty);x.stroke();x.restore();
+  x.save();x.fillStyle=BLUE;x.beginPath();x.moveTo(CX1+14,ty);x.lineTo(CX1+30,ty-22);x.lineTo(CX1+150,ty-22);x.lineTo(CX1+150,ty+22);x.lineTo(CX1+30,ty+22);x.closePath();x.fill();x.restore();txt('$'+curD.c.toFixed(2),CX1+90,ty+10,'28px PH','#fff','center')}
+ const lastX=X(L.done?N-1:L.k);
+ // "added to the right" (chunks 5-6)
+ const ar=P(t,5,0.5)*(1-P(t,7,0.4));if(ar>0){const py=Y(curD.h)-110;pill('NEW MARK',lastX,py,'#FFFDF6',BLUE,ar,32,'center');arrow(lastX,py+28,lastX,Y(curD.h)-12,ar,BLUE,4)}
+ // PAST / NOW (chunks 7-10)
+ const pa=P(t,7,0.5)*(1-P(t,11,0.4));if(pa>0){x.save();x.globalAlpha=pa*0.12;x.fillStyle=GRAY;x.fillRect(CX0,CY0-10,(lastX-CX0)*0.55,CY1-CY0+20);x.restore();pill('← THE PAST',CX0+10,CY0+40,'#EDE7DA',INK,pa,32,'left')}
+ const nw=P(t,9,0.5)*(1-P(t,11,0.4));if(nw>0){const k0=L.done?N-1:L.k;const hh=Math.max(...D.slice(Math.max(0,k0-5),k0+1).map(d=>d.h));const ny=Y(hh)-80;pill('RIGHT NOW',lastX,ny,RED,'#fff',nw,32,'center');arrow(lastX,ny+26,lastX,Y(Math.max(curD.h,curD.o))-10,nw,RED,4)}
+ // price side (chunks 11-14)
+ const ps=P(t,11,0.5)*(1-P(t,15,0.5));if(ps>0){x.save();x.globalAlpha=ps;x.strokeStyle=GREEN;x.lineWidth=4;rr(CX1+16,CY0-20,128,CY1-CY0+40,14);x.stroke();x.restore();pill("PRICE",CX1+80,CY1+62,GREEN,'#fff',ps,30,'center')}
+ const hm=P(t,13,0.5)*(1-P(t,15,0.5));if(hm>0){arrow(CX0+60,CY0+170,CX0+60,CY0+20,hm,GREEN,6);txt('higher = more expensive',CX0+90,CY0+60,'700 46px CV',GREEN,'left',hm);
+  arrow(CX0+30,CY0+20,CX0+30,CY0+170,hm,RED,6);txt('lower = cheaper',CX0+90,CY0+165,'700 46px CV',RED,'left',hm)}
+ // story brackets (chunks 16-18) — follow the candles as they form
+ const sb=(i0,i1,lab,col,ci)=>{const a=P(t,ci,0.4)*(1-P(t,19,0.4));if(a<=0||L.k<i0)return;const e=Math.min(i1,L.done?N-1:L.k);const yT=Math.min(...D.slice(i0,e+1).map(d=>d.l))+0;const yb=Y(Math.max(...D.slice(i0,e+1).map(d=>d.h)))-26;
+  x.save();x.globalAlpha=a;x.strokeStyle=col;x.lineWidth=4;x.beginPath();x.moveTo(X(i0)-10,yb+10);x.lineTo(X(i0)-10,yb);x.lineTo(X(e)+10,yb);x.lineTo(X(e)+10,yb+10);x.stroke();x.restore();txt(lab,(X(i0)+X(e))/2,yb-14,'700 44px CV',col,'center',a)};
+ sb(4,9,'up',GREEN,16);sb(10,14,'rest',GOLD,17);sb(15,21,'up again',GREEN,18);
+ // takeaway (chunks 19-20)
+ const tk=P(t,19,0.5);if(tk>0){x.save();x.globalAlpha=tk;x.translate(420,CY0+100);x.rotate(-0.02);x.fillStyle='rgba(0,0,0,.15)';rr(-335,-52,680,108,12);x.fill();x.fillStyle=YEL;rr(-340,-58,680,108,12);x.fill();x.font='54px PM';x.fillStyle=INK;x.textAlign='center';x.fillText('CHART = a diary of price',0,16);x.restore()}
+ caption(t);x.save();x.globalAlpha=0.35;x.font='40px PM';x.fillStyle='#8B8170';x.textAlign='center';x.fillText('www.thefinanciallesson.com',540,1500);x.restore()}
+// ---------- middle caption box (our style) ----------
+function caption(t){const L=SC.find(l=>t>=l.t0&&t<l.t1);if(!L)return;const a=clamp((t-L.t0)/0.12,0,1);
+ x.save();let fs=60;x.font=fs+'px PM';while(x.measureText(L.tx).width>900&&fs>40){fs-=2;x.font=fs+'px PM'}const w=Math.min(980,x.measureText(L.tx).width+80);const Y0=1300,H=110;x.globalAlpha=a;
+ x.fillStyle='rgba(0,0,0,.18)';rr(540-w/2+5,Y0+6,w,H,22);x.fill();x.fillStyle='#FFFFFF';rr(540-w/2,Y0,w,H,22);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();
+ x.fillStyle=INK;x.textAlign='center';x.save();x.translate(540,Y0+76);const s=0.9+0.1*ease((t-L.t0)/0.15);x.scale(s,s);x.fillText(L.tx,0,0);x.restore();x.restore()}
+// ---------- bottom: her video goes here ----------
+function bottom(){x.save();x.fillStyle='#CFC9BC';x.fillRect(24,1050,1032,846);x.setLineDash([16,12]);x.strokeStyle='#9A9284';x.lineWidth=4;x.strokeRect(44,1070,992,806);x.setLineDash([]);
+ x.fillStyle='#B5AE9F';x.beginPath();x.arc(540,1360,110,0,7);x.fill();x.beginPath();x.ellipse(540,1640,230,170,0,Math.PI,0);x.fill();
+ x.font='44px PM';x.fillStyle='#857E70';x.textAlign='center';x.fillText('YOUR VIDEO GOES HERE',540,1180);x.restore()}
+</script><script src="/home/claude/rmm/vo2/vo01.js"></script></body></html>

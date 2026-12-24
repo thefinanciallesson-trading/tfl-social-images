@@ -34,7 +34,7 @@ const EP={n:12,draw(t){
   const hlA=t>=at(6)&&t<at(8),hlB=t>=at(8)&&t<at(10),hlC=t>=at(10)&&t<at(12);
   const focus=i=>hlA?(i>=4&&i<10):hlB?(i>=10&&i<20):hlC?(i===20):true;
   for(let i=0;i<n;i++){C.candle(i,D[i],ca*(focus(i)?1:0.3));vbar(i,ca,focus(i)?0.85:0.25)}
-  x.save();x.globalAlpha=ca;x.strokeStyle='#9A9A9A';x.lineWidth=3;x.beginPath();x.moveTo(C.x0,VY1+4);x.lineTo(C.x1+14,VY1+4);x.stroke();x.restore();pill('VOLUME',C.x1+14,VY0+10,PAPER,GRAY,SPAN(t,5,6),26,'left');txt('VOL',C.x1+30,VY1-10,'28px PH',GRAY,'left',ca);
+  x.save();x.globalAlpha=ca;x.strokeStyle='#9A9A9A';x.lineWidth=3;x.beginPath();x.moveTo(C.x0,VY1+4);x.lineTo(C.x1+14,VY1+4);x.stroke();x.restore();pill('VOLUME',C.x1+2,VY0+10,PAPER,GRAY,SPAN(t,5,6),26,'left');txt('VOL',C.x1+30,VY1-10,'28px PH',GRAY,'left',ca);
   const la=SPAN(t,6,8);if(la>0){bracket(C.X(4)-10,C.X(9)+10,C.Y(D[9].h)-24,GREEN,'loud + moving',la)}
   const qa=SPAN(t,8,10);if(qa>0){bracket(C.X(10)-10,C.X(19)+10,C.Y(Math.max(...D.slice(10,20).map(d=>d.h)))-24,GOLD,'quiet drift',qa)}
   const ba=SPAN(t,10,12);if(ba>0){pill('BIG MOMENT',C.X(20),C.Y(D[20].h)-90,RED,'#fff',ba,30);arrow(C.X(20),VY0-40,C.X(20),VY1-(VY1-VY0)*V[20]/vmax-8,ba,RED,5)}

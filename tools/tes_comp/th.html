@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PM;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PermanentMarker-Regular.ttf)}
+@font-face{font-family:PH;src:url(file:///home/claude/tfl-social-images/tools/trading_nb/fonts/PatrickHand-Regular.ttf)}
+@font-face{font-family:CV;src:url("file:///home/claude/tfl-social-images/tools/trading_nb/fonts/Caveat%5Bwght%5D.ttf");font-weight:400 700}
+html,body{margin:0}</style></head><body><canvas id="c"></canvas><script>
+const MODE=location.hash.slice(1);const c=document.getElementById('c');const VERT=MODE.endsWith('v');c.width=VERT?1080:1280;c.height=VERT?1920:720;const x=c.getContext('2d');const W=c.width,H=c.height;
+const INK='#1F2340',RED='#C8423B',GREEN='#2E9E5B',BLUE='#2F6DB5',YEL='#FFDD45',GOLD='#C9A24A';
+const rnd=i=>{const s=Math.sin(i*12.9898+78.233)*43758.5453;return s-Math.floor(s)};
+function rr(X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function paper(){let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#A88E66');g.addColorStop(1,'#8E7652');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(0,0,0,.25)';x.fillRect(22,26,W-36,H-40);x.fillStyle='#F8F4EA';x.fillRect(14,14,W-28,H-28);x.strokeStyle='#C9D6E6';x.lineWidth=2;for(let y=80;y<H-14;y+=40){x.beginPath();x.moveTo(14,y);x.lineTo(W-14,y);x.stroke()}
+ x.strokeStyle='rgba(200,66,59,.35)';x.beginPath();x.moveTo(50,14);x.lineTo(50,H-14);x.stroke()}
+function hl(s,X,Y,size,bg,col=INK,al='left',font='PM'){x.font=`${size}px ${font}`;const w=x.measureText(s).width;const x0=al==='center'?X-w/2:X;x.save();x.fillStyle=bg;x.translate(x0-14,Y-size*0.82);x.rotate(-0.015);x.fillRect(0,0,w+28,size*1.02);x.restore();x.fillStyle=col;x.textAlign=al;x.fillText(s,X,Y);x.textAlign='left'}
+function t(s,X,Y,size,col=INK,al='left',font='PM'){x.font=`${size}px ${font}`;x.fillStyle=col;x.textAlign=al;x.fillText(s,X,Y);x.textAlign='left'}
+function curve(x0,y0,x1,y1,col){const V=[1000];for(let a=1;a<=18;a++)V[a]=V[a-1]*1.08+5000;x.save();x.strokeStyle=col;x.lineWidth=10;x.lineCap='round';x.beginPath();for(let a=0;a<=18;a++){const X=x0+(x1-x0)*a/18,Y=y1-(y1-y0)*V[a]/V[18];a?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+ x.fillStyle=col;x.beginPath();x.arc(x1,y0,16,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.stroke();x.restore();
+ x.strokeStyle='#9A9A9A';x.lineWidth=3;x.beginPath();x.moveTo(x0,y1+8);x.lineTo(x1+20,y1+8);x.stroke()}
+function coin(X,Y,r,lab){x.fillStyle='#B8892E';x.beginPath();x.arc(X+3,Y+5,r,0,7);x.fill();x.fillStyle=GOLD;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.strokeStyle='#E9CD7E';x.lineWidth=5;x.beginPath();x.arc(X,Y,r*0.78,0,7);x.stroke();t(lab,X,Y+r*0.22,r*0.6,'#fff','center')}
+function candles(x0,y0,x1,y1,n,seed){let p=50;const D=[];for(let i=0;i<n;i++){const o=p;const cl=o+1.1+(rnd(i+seed)-.45)*3.2;D.push([o,cl,Math.max(o,cl)+rnd(i+9)*1.2,Math.min(o,cl)-rnd(i+19)*1.2]);p=cl}
+ const lo=Math.min(...D.map(d=>d[3])),hi=Math.max(...D.map(d=>d[2]));const Y=v=>y1-(y1-y0)*(v-lo)/(hi-lo),cw=(x1-x0)/n;
+ const ema=(k)=>{let e=D[0][1];return D.map(d=>e=d[1]*2/(k+1)+e*(1-2/(k+1)))};
+ [[5,'#E53935'],[8,'#FB8C00'],[13,'#F2C200'],[24,'#111']].forEach(([k,col])=>{const E=ema(k);x.strokeStyle=col;x.lineWidth=6;x.beginPath();E.forEach((v,i)=>{const X=x0+cw*(i+.5);i?x.lineTo(X,Y(v)):x.moveTo(X,Y(v))});x.stroke()});
+ D.forEach((d,i)=>{const up=d[1]>=d[0],col=up?GREEN:RED,X=x0+cw*(i+.5);x.strokeStyle=col;x.lineWidth=4;x.beginPath();x.moveTo(X,Y(d[2]));x.lineTo(X,Y(d[3]));x.stroke();x.fillStyle=col;const a=Y(Math.max(d[0],d[1])),b=Y(Math.min(d[0],d[1]));x.fillRect(X-cw*0.32,a,cw*0.64,Math.max(4,b-a))})}
+Promise.all(['40px PM','30px PH','700 40px CV'].map(f=>document.fonts.load(f))).then(()=>{paper();
+if(MODE==='ta'){ // Trump Accounts YouTube 1280x720
+ t('PARENTS, THIS IS FOR YOU',80,110,34,RED,'left','PH');
+ hl('TRUMP ACCOUNTS',80,215,96,YEL);t('explained simply',84,300,64,INK);
+ coin(170,470,85,'$1,000');t('→',290,490,90,INK);t('$191K',380,505,110,GREEN);t('by age 18*',392,575,40,INK,'left','PH');
+ curve(820,300,1180,600,GREEN);t('$5,000/yr · 8% · 18 yrs',1000,650,30,'#6A6A6A','center','PH');
+ t('*Hypothetical. Not guaranteed. Educational only.',80,668,24,'#8B8170','left','PH');
+} else if(MODE==='tav'){ // Trump Accounts vertical cover
+ t('PARENTS, THIS IS FOR YOU',540,300,52,RED,'center','PH');hl('TRUMP',540,500,170,YEL,INK,'center');hl('ACCOUNTS',540,690,170,YEL,INK,'center');t('explained simply',540,830,86,INK,'center');
+ coin(540,1080,130,'$1,000');t('could grow to about',540,1300,56,INK,'center','PH');t('$191K by 18*',540,1440,130,GREEN,'center');
+ t('*Hypothetical: $5,000/yr at 8% for 18 years.',540,1540,38,'#8B8170','center','PH');t('Not guaranteed. Educational only.',540,1590,38,'#8B8170','center','PH');
+} else if(MODE==='tes'){ // TES compilation YouTube
+ t('ALL 30 LESSONS · ONE VIDEO',80,110,34,RED,'left','PH');hl('TRADING,',80,235,100,YEL);hl('EXPLAINED',80,365,100,YEL);hl('SIMPLY',80,495,100,YEL);
+ t('charts · candles · VWAP · EMAs · risk',84,590,40,INK,'left','PH');
+ x.save();x.fillStyle='#fff';rr(700,150,520,430,18);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();x.restore();candles(735,185,1185,545,18,3);
+ t('Educational only. Not financial advice.',80,668,24,'#8B8170','left','PH');
+}
+window.READY=1});
+</script></body></html>

@@ -91,7 +91,7 @@ function draw(t){x.setTransform(1,0,0,1,0,0);if(!paper)makePaper();x.drawImage(p
  const pa=P(t,7,0.5)*(1-P(t,11,0.4));if(pa>0){x.save();x.globalAlpha=pa*0.12;x.fillStyle=GRAY;x.fillRect(CX0,CY0-10,(lastX-CX0)*0.55,CY1-CY0+20);x.restore();pill('← THE PAST',CX0+10,CY0+40,'#EDE7DA',INK,pa,32,'left')}
  const nw=P(t,9,0.5)*(1-P(t,11,0.4));if(nw>0){const k0=L.done?N-1:L.k;const hh=Math.max(...D.slice(Math.max(0,k0-5),k0+1).map(d=>d.h));const ny=Y(hh)-80;pill('RIGHT NOW',lastX,ny,RED,'#fff',nw,32,'center');arrow(lastX,ny+26,lastX,Y(Math.max(curD.h,curD.o))-10,nw,RED,4)}
  // price side (chunks 11-14)
- const ps=P(t,11,0.5)*(1-P(t,15,0.5));if(ps>0){x.save();x.globalAlpha=ps;x.strokeStyle=GREEN;x.lineWidth=4;rr(CX1+18,CY0-20,138,CY1-CY0+40,14);x.stroke();x.restore();pill('PRICE',CX1+87,CY1+62,GREEN,'#fff',ps,30,'center')}
+ const ps=P(t,11,0.5)*(1-P(t,15,0.5));if(ps>0){x.save();x.globalAlpha=ps;x.strokeStyle=GREEN;x.lineWidth=4;rr(CX1+16,CY0-20,128,CY1-CY0+40,14);x.stroke();x.restore();pill("PRICE",CX1+80,CY1+62,GREEN,'#fff',ps,30,'center')}
  const hm=P(t,13,0.5)*(1-P(t,15,0.5));if(hm>0){arrow(CX0+60,CY0+170,CX0+60,CY0+20,hm,GREEN,6);txt('higher = more expensive',CX0+90,CY0+60,'700 46px CV',GREEN,'left',hm);
   arrow(CX0+30,CY0+20,CX0+30,CY0+170,hm,RED,6);txt('lower = cheaper',CX0+90,CY0+165,'700 46px CV',RED,'left',hm)}
  // story brackets (chunks 16-18) — follow the candles as they form

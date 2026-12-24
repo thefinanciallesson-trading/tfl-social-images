@@ -17,7 +17,7 @@ def dp(tag,chf,gap=0.2):
     def cost(k,i,j):
         D=P[j-1][1]-P[i][0]+(P[j][0]-P[j-1][1] if j<n else 0.6)  # chunk shows until next starts
         E=wc[k]*rate;c=((D-E)/(E*0.5+0.8))**2
-        if q[k]>=0.5: c+=0.6*((P[i][0]-s[k])/0.8)**2
+        if q[k]>=float(os.environ.get("QT","0.5")): c+=float(os.environ.get("AW","0.6"))*((P[i][0]-s[k])/0.8)**2
         if i>0: c-=0.4*min(1.5,P[i][0]-P[i-1][1])  # prefer boundaries at long pauses
         return c
     for k in range(K):

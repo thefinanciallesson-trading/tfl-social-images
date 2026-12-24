@@ -26,8 +26,8 @@ let paper;function makePaper(){const p=document.createElement('canvas');p.width=
 function header(n){txt('TRADING, EXPLAINED SIMPLY · EPISODE '+n,90,160,'26px PH',GRAY)}
 function hud(items,a=1){if(a<=0)return;x.save();x.globalAlpha=a;x.fillStyle='rgba(255,253,246,.92)';rr(80,186,920,62,12);x.fill();x.strokeStyle='#D9CFB8';x.lineWidth=2;x.stroke();x.restore();
  const W=920/items.length;items.forEach(([k,v,col],j)=>{const X0=104+j*W;txt(k,X0,214,'22px PH',GRAY,'left',a);txt(v||'—',X0,240,'30px PM',col||INK,'left',a)})}
-function title(t,a,b,endIdx,y=670){const tA=ease((t-0.15)/0.5)*(endIdx==null?1:1-P(t,endIdx,0.5));if(tA<=0)return;x.save();x.globalAlpha=tA;x.font='88px PM';const wa=x.measureText(a+' ').width,wb=x.measureText(b).width,W=wa+wb;
- x.save();x.fillStyle=YEL;x.translate(540-W/2-16,y-70);x.rotate(-0.012);x.fillRect(0,0,W+32,86);x.restore();x.fillStyle=INK;x.textAlign='left';x.fillText(a,540-W/2,y);x.fillStyle=RED;x.fillText(b,540-W/2+wa,y);x.restore()}
+function title(t,a,b,endIdx,y=670){const tA=ease((t-0.15)/0.5)*(endIdx==null?1:1-P(t,endIdx,0.5));if(tA<=0)return;x.save();x.globalAlpha=tA;let tf=88;x.font=tf+'px PM';while(x.measureText(a+' '+b).width>860&&tf>50){tf-=2;x.font=tf+'px PM'}const wa=x.measureText(a+' ').width,wb=x.measureText(b).width,W=wa+wb;
+ x.save();x.fillStyle=YEL;x.translate(540-W/2-16,y-tf*0.8);x.rotate(-0.012);x.fillRect(0,0,W+32,tf*0.98);x.restore();x.fillStyle=INK;x.textAlign='left';x.fillText(a,540-W/2,y);x.fillStyle=RED;x.fillText(b,540-W/2+wa,y);x.restore()}
 // ---------- chart helper ----------
 function chart(o){const C=Object.assign({x0:80,x1:880,y0:320,y1:1130,n:20,lo:99,hi:111},o);C.cw=(C.x1-C.x0)/(C.n+(C.pad==null?2:C.pad));
  C.X=i=>C.x0+C.cw*(i+0.5);C.Y=v=>C.y1-(C.y1-C.y0)*(v-C.lo)/(C.hi-C.lo);
@@ -47,9 +47,11 @@ function forming(d,f,seed){const path=d.o+(d.c-d.o)*ease(f)+Math.sin(f*9+seed)*0
 function series(n,drift,start=100,vol=1.2,seed=0){const D=[];let p=start;for(let i=0;i<n;i++){const o=p;const cl=o+drift(i)+(rnd(i+seed)-.5)*vol;const hi=Math.max(o,cl)+rnd(i+50+seed)*0.5+0.12,lo=Math.min(o,cl)-rnd(i+90+seed)*0.5-0.12;D.push({o,c:cl,h:hi,l:lo});p=cl}return D}
 // ---------- caption box + watermark ----------
 function caption(t){const L=SC.find(l=>t>=l.t0&&t<l.t1);if(!L)return;const a=clamp((t-L.t0)/0.12,0,1);
- x.save();let fs=60;x.font=fs+'px PM';while(x.measureText(L.tx).width>900&&fs>40){fs-=2;x.font=fs+'px PM'}const w=Math.min(980,x.measureText(L.tx).width+80);const Y0=1300,H=110;x.globalAlpha=a;
+ x.save();let fs=60;x.font=fs+'px PM';while(x.measureText(L.tx).width>900&&fs>48){fs-=2;x.font=fs+'px PM'}
+ let lines=[L.tx];if(x.measureText(L.tx).width>900){const w=L.tx.split(' ');let best=1,bd=1e9;for(let k=1;k<w.length;k++){const d=Math.abs(x.measureText(w.slice(0,k).join(' ')).width-x.measureText(w.slice(k).join(' ')).width);if(d<bd){bd=d;best=k}}lines=[w.slice(0,best).join(' '),w.slice(best).join(' ')];fs=56;x.font=fs+'px PM';while(Math.max(...lines.map(l=>x.measureText(l).width))>880&&fs>40){fs-=2;x.font=fs+'px PM'}}
+ const tw=Math.max(...lines.map(l=>x.measureText(l).width));const w=Math.min(980,tw+80);const H=lines.length>1?fs*2.25+30:110;const Y0=lines.length>1?1265:1300;x.globalAlpha=a;
  x.fillStyle='rgba(0,0,0,.18)';rr(540-w/2+5,Y0+6,w,H,22);x.fill();x.fillStyle='#FFFFFF';rr(540-w/2,Y0,w,H,22);x.fill();x.strokeStyle=INK;x.lineWidth=4;x.stroke();
- x.fillStyle=INK;x.textAlign='center';x.save();x.translate(540,Y0+76);const s=0.9+0.1*ease((t-L.t0)/0.15);x.scale(s,s);x.fillText(L.tx,0,0);x.restore();x.restore()}
+ x.fillStyle=INK;x.textAlign='center';const s=0.9+0.1*ease((t-L.t0)/0.15);lines.forEach((ln,k)=>{x.save();x.translate(540,lines.length>1?Y0+18+fs*0.95+k*fs*1.12:Y0+76);x.scale(s,s);x.fillText(ln,0,0);x.restore()});x.restore()}
 function watermark(){x.save();x.globalAlpha=0.35;x.font='40px PM';x.fillStyle='#8B8170';x.textAlign='center';x.fillText('www.thefinanciallesson.com',540,1500);x.restore()}
 function draw(t){x.setTransform(1,0,0,1,0,0);if(!paper)makePaper();x.drawImage(paper,0,0);EP.draw(t);caption(t);watermark()}
 // candles that follow waypoints [[i,price],...]
