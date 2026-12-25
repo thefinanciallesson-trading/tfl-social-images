@@ -2,7 +2,7 @@
 <style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}
 #hint{position:fixed;left:12px;bottom:10px;color:#777;font:13px system-ui;opacity:.0;transition:opacity .4s}body:hover #hint{opacity:.8}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
-<div id="hint">→ / Space / click = next · ← = back · R = replay · F = full screen · B = blank board</div>
+<div id="hint">→ / Space / click = next · ← = back · R = replay · F = full screen · B = blank board · P = notes window (laptop) · N = practice cues on board</div>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d');const W=1920,H=1080;
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);c.style.width=W*s+'px';c.style.height=H*s+'px'}addEventListener('resize',fit);fit();
@@ -83,11 +83,32 @@ const S=[
  // 11 class dismissed: clean board, a chalk star
  {d:5,f(t){const a=ease(t/1.2);const pts=[];for(let i=0;i<=10;i++){const r=i%2?70:170,an=-Math.PI/2+i*Math.PI/5;pts.push([960+Math.cos(an)*r,520+Math.sin(an)*r])}chalkPath(partial(pts,a),CH.y,9,1)}}
 ];
+const CUES=[["Welcome to class", "Bottom line = TIME (left past, right now)", "Side line = PRICE (up = pricier)", "Yellow dot = price right NOW", "A chart is a record of where that dot has been"], ["Price is a diary", "Buyers push it up, sellers push it down", "TRACE the line left to right", "It never moves straight; wiggles are normal"], ["Zoom into 5 minutes", "Blue = OPEN (start)", "Green = HIGH", "Red = LOW", "Yellow = CLOSE (end)", "\"Say it with me: open, high, low, close\""], ["4 dots \u2192 1 candle", "Top of wick = high", "Bottom of wick = low", "Thick body = open to close", "1 candle = 1 chunk of time"], ["Two colors", "GREEN = closed higher, buyers won", "RED = closed lower, sellers won", "Tip: big body = control; long wicks = tug-of-war"], ["Candles in a row", "SWEEP as they appear", "Many little stories add up to one big story"], ["Uptrend = climbing stairs", "TRACE the yellow zigzag", "Green dots: higher highs", "Blue dots: higher lows", "Dips are often the stair step, not danger"], ["Downtrend = walking down", "Lower highs, lower lows", "\"Cheap can get cheaper\"", "Know which staircase you're on"], ["Sideways = stuck in a room", "Red line = ceiling", "Green line = floor", "Usually a time to wait and watch", "Wait for the breakout"], ["POP QUIZ", "Strong uptrend\u2026 then a dip", "TAP circle: gift, or trend over?", "Pause for viewers to think", "Candles alone can't tell; we need tools"], ["The Rainbow (sneak peek)", "Moving averages = average price over time", "White = big picture \u00b7 blue/black = middle", "Yellow/orange/red = fast lines", "Pink + cyan dashed = VWAP, the 'fair price'", "Price dipped to the lines, held, kept climbing", "Rainbow Momentum Method, built one color at a time"], ["Review + homework", "1) Chart = price over time", "2) Candle = O-H-L-C; green buyers, red sellers", "3) Up stairs, down stairs, or a room", "Homework: read one candle out loud", "Education only. Practice with fake money.", "Class dismissed!"]];
+
+// ---- presenter tools ----
+// P = open the notes window (keep it on your laptop screen); N = practice cues on the board itself (turn OFF before recording)
+let notesWin=null,practice=false;
+function notesHTML(){const c=CUES[step],n=CUES[step+1];
+ return `<html><head><title>Notes · Step ${step+1}</title><style>body{margin:0;background:#101814;color:#EDEBE0;font:28px/1.35 system-ui;padding:28px 36px}
+ .top{display:flex;justify-content:space-between;color:#8FE39A;font-size:22px;letter-spacing:.06em}
+ h1{font-size:56px;margin:14px 0 18px;color:#F6E27A}ul{margin:0;padding-left:1.1em}li{margin:.35em 0}
+ .run{font-size:22px;color:#F38B80;margin-top:6px}.ok{color:#8FE39A}
+ .next{margin-top:34px;border-top:2px solid #2E4A3E;padding-top:14px;color:#8a978f;font-size:24px}</style></head><body>
+ <div class=top><span>STEP ${step+1} of ${S.length}</span><span id=t></span></div>
+ <h1>${c[0]}</h1><ul>${c.slice(1).map(x=>'<li>'+x+'</li>').join('')}</ul>
+ <div class=next>Next click → <b>${n?n[0]:'(end of lesson)'}</b></div></body></html>`}
+function pushNotes(){if(notesWin&&!notesWin.closed){notesWin.document.open();notesWin.document.write(notesHTML());notesWin.document.close()}}
+setInterval(()=>{if(notesWin&&!notesWin.closed){const el=notesWin.document.getElementById('t');if(el){const left=S[step].d-(performance.now()-t0)/1000;el.innerHTML=left>0?`<span class=run>● animating… ${left.toFixed(0)}s</span>`:`<span class=ok>● ready, talk!</span>`}}},250);
+addEventListener('keydown',e=>{if(e.key=='p'||e.key=='P'){notesWin=window.open('','tfl_notes','width=900,height=700');pushNotes()}
+ else if(e.key=='n'||e.key=='N')practice=!practice; setTimeout(pushNotes,0)});
+function drawPractice(){if(!practice)return;const c=CUES[step];x.save();x.fillStyle='rgba(0,0,0,.72)';x.fillRect(60,60,W-120,70+42*(c.length-1));
+ x.fillStyle='#F6E27A';x.font='bold 40px system-ui';x.fillText('PRACTICE  ·  '+(step+1)+'. '+c[0],90,112);x.fillStyle='#EDEBE0';x.font='30px system-ui';
+ c.slice(1).forEach((l,i)=>x.fillText('• '+l,100,160+i*42));x.restore()}
 // ---- player ----
 let step=0,t0=performance.now(),blank=false;const AUTO=/auto/.test(location.search);
 function render(T){x.drawImage(board,0,0);if(blank)return;const s=S[step];x.save();const fade=ease(T/.45);x.globalAlpha=1;s.f(T);x.restore();if(fade<1){x.save();x.globalAlpha=1-fade;x.drawImage(board,0,0);x.restore()}
  // tiny step pips bottom-right (subtle, for the presenter)
- x.save();x.globalAlpha=.18;for(let i=0;i<S.length;i++){x.fillStyle=i==step?CH.y:CH.w;x.beginPath();x.arc(1830-(S.length-1-i)*16,1000,4,0,7);x.fill()}x.restore()}
+ drawPractice();x.save();x.globalAlpha=.18;for(let i=0;i<S.length;i++){x.fillStyle=i==step?CH.y:CH.w;x.beginPath();x.arc(1830-(S.length-1-i)*16,1000,4,0,7);x.fill()}x.restore()}
 function go(n){step=clamp(n,0,S.length-1);t0=performance.now();blank=false}
 addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();go(step+1)}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(step-1)}else if(e.key=='r'||e.key=='R')go(step);else if(e.key=='f'||e.key=='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}else if(e.key=='b'||e.key=='B')blank=!blank});
 c.addEventListener('click',()=>go(step+1));c.addEventListener('contextmenu',e=>{e.preventDefault();go(step-1)});
