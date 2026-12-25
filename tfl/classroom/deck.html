@@ -1,0 +1,98 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>TFL Classroom · Lesson 1</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}
+#hint{position:fixed;left:12px;bottom:10px;color:#777;font:13px system-ui;opacity:.0;transition:opacity .4s}body:hover #hint{opacity:.8}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<div id="hint">→ / Space / click = next · ← = back · R = replay · F = full screen · B = blank board</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');const W=1920,H=1080;
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);c.style.width=W*s+'px';c.style.height=H*s+'px'}addEventListener('resize',fit);fit();
+const CH={w:'#F2F0E6',g:'#8FE39A',r:'#F38B80',y:'#F6E27A',b:'#8EC9F5',o:'#F8B26A',p:'#F5A3D0',cy:'#8FF0F0',k:'#151515',bl:'#7DB4F2'};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=v=>{v=clamp(v,0,1);return v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2},lerp=(a,b,t)=>a+(b-a)*t;
+let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+// ---- board ----
+const board=document.createElement('canvas');board.width=W;board.height=H;{const g=board.getContext('2d');
+ g.fillStyle='#5A3B22';g.fillRect(0,0,W,H);for(let i=0;i<120;i++){g.strokeStyle=`rgba(${30+i%40},${18+i%20},8,.25)`;g.lineWidth=2;g.beginPath();g.moveTo(0,i*9+Math.sin(i)*4);g.bezierCurveTo(W/3,i*9+6,2*W/3,i*9-6,W,i*9+Math.cos(i)*4);g.stroke()}
+ const gr=g.createRadialGradient(W/2,H/2,200,W/2,H/2,1100);gr.addColorStop(0,'#35584A');gr.addColorStop(1,'#223B31');g.fillStyle=gr;g.fillRect(36,36,W-72,H-72);
+ seed=7;for(let i=0;i<9000;i++){g.fillStyle=`rgba(255,255,255,${rnd()*0.035})`;g.fillRect(rnd()*W,rnd()*H,rnd()*3+1,rnd()*2+1)}
+ for(let i=0;i<14;i++){g.fillStyle='rgba(255,255,255,0.025)';g.beginPath();g.ellipse(100+rnd()*(W-200),100+rnd()*(H-200),120+rnd()*260,30+rnd()*60,rnd()*3,0,7);g.fill()}
+ g.fillStyle='#6B4A2E';g.fillRect(36,H-58,W-72,22);g.fillStyle='#EDE8D8';g.fillRect(260,H-64,90,12);g.fillStyle='#F3D9D9';g.fillRect(400,H-63,60,10)}
+// ---- chalk primitives ----
+function chalkPath(pts,col,w=6,a=1,dash){if(a<=0||pts.length<2)return;x.save();x.lineCap='round';x.lineJoin='round';if(dash)x.setLineDash(dash);
+ [[0,0,1],[1.2,-.8,.35],[-1,1.1,.25]].forEach(([dx,dy,al])=>{x.globalAlpha=a*al*0.92;x.strokeStyle=col;x.lineWidth=w*(al<1?.7:1);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0]+dx,p[1]+dy):x.moveTo(p[0]+dx,p[1]+dy));x.stroke()});x.restore()}
+function partial(pts,f){if(f>=1)return pts;const n=(pts.length-1)*clamp(f,0,1),i=Math.floor(n),r=n-i;const o=pts.slice(0,i+1);if(i+1<pts.length)o.push([lerp(pts[i][0],pts[i+1][0],r),lerp(pts[i][1],pts[i+1][1],r)]);return o}
+function dot(X,Y,r,col,a=1){if(a<=0)return;x.save();x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.globalAlpha=a*.35;x.beginPath();x.arc(X+1.5,Y-1,r*1.15,0,7);x.fill();x.restore()}
+function candle(X,o,h,l,cl,wd,a=1,grow=1){if(a<=0)return;const up=cl<=o,col=up?CH.g:CH.r;const top=Math.min(o,cl),bot=Math.max(o,cl);
+ const hh=lerp(o,h,grow),ll=lerp(o,l,grow),cc=lerp(o,cl,grow);chalkPath([[X,hh],[X,ll]],col,4,a);
+ const t2=Math.min(o,cc),b2=Math.max(o,cc);x.save();x.globalAlpha=a*.85;x.fillStyle=col;x.fillRect(X-wd/2,t2,wd,Math.max(4,b2-t2));x.restore();chalkPath([[X-wd/2,t2],[X+wd/2,t2],[X+wd/2,Math.max(t2+4,b2)],[X-wd/2,Math.max(t2+4,b2)],[X-wd/2,t2]],col,3,a*.6)}
+function arrow(x0,y0,x1,y1,col,a=1,w=6){if(a<=0)return;chalkPath([[x0,y0],[x1,y1]],col,w,a);const an=Math.atan2(y1-y0,x1-x0),L=26;chalkPath([[x1-L*Math.cos(an-.5),y1-L*Math.sin(an-.5)],[x1,y1],[x1-L*Math.cos(an+.5),y1-L*Math.sin(an+.5)]],col,w,a)}
+function circleChalk(X,Y,R,col,f=1,a=1){const pts=[];for(let i=0;i<=60;i++){const an=-1.2+i/60*Math.PI*2.1;pts.push([X+Math.cos(an)*R*(1+.03*Math.sin(i)),Y+Math.sin(an)*R*.9])}chalkPath(partial(pts,f),col,6,a)}
+function qmark(X,Y,s,col,a){const pts=[];for(let i=0;i<=20;i++){const an=Math.PI*1.1-i/20*Math.PI*1.45;pts.push([X+Math.cos(an)*30*s,Y-40*s-Math.sin(an)*30*s])}pts.push([X,Y+5*s]);chalkPath(pts,col,8*s,a);dot(X,Y+38*s,6*s,col,a)}
+// ---- data ----
+function series(n,s,drift,vol,start){seed=s;let p=start;const D=[];for(let i=0;i<n;i++){const o=p;const c=o+drift(i)+(rnd()-.5)*vol;const h=Math.max(o,c)+rnd()*vol*.45,l=Math.min(o,c)-rnd()*vol*.45;D.push({o,h,l,c});p=c}return D}
+const UP=series(26,11,i=>1.1-(i>14&&i<19?2.4:0),3.2,100);
+const DN=series(26,23,i=>-1.1+(i>12&&i<16?2.2:0),3.2,130);
+const SW=series(26,5,i=>[2.5,-2.5][Math.floor(i/4)%2],2.4,110);
+const PB=series(30,31,i=>i<14?1.4:i<19?-1.5:1.6,2.8,100);
+function frame(D,x0,x1,y0,y1,pad=.12){let lo=Infinity,hi=-Infinity;D.forEach(d=>{lo=Math.min(lo,d.l);hi=Math.max(hi,d.h)});const r=hi-lo;lo-=r*pad;hi+=r*pad;const cw=(x1-x0)/D.length;return{X:i=>x0+cw*(i+.5),Y:v=>y1-(y1-y0)*(v-lo)/(hi-lo),cw}}
+function axes(f=1,a=1){chalkPath(partial([[250,170],[250,880],[1680,880]],f),CH.w,6,a*.8)}
+function drawCandles(D,F,n,a=1,forming=true,tt=0){const k=Math.floor(n);for(let i=0;i<Math.min(k,D.length);i++){const d=D[i];candle(F.X(i),F.Y(d.o),F.Y(d.h),F.Y(d.l),F.Y(d.c),F.cw*.55,a)}if(forming&&k<D.length&&n>0){const d=D[k],g=n-k;candle(F.X(k),F.Y(d.o),F.Y(d.h),F.Y(d.l),F.Y(d.c),F.cw*.55,a,ease(g))}}
+function swings(D,F){const pts=[];for(let i=1;i<D.length-1;i++){if(D[i].h>=D[i-1].h&&D[i].h>=D[i+1].h)pts.push([i,F.Y(D[i].h),'h']);if(D[i].l<=D[i-1].l&&D[i].l<=D[i+1].l)pts.push([i,F.Y(D[i].l),'l'])}pts.sort((a,b)=>a[0]-b[0]);const z=[];pts.forEach(p=>{if(!z.length||z[z.length-1][2]!==p[2])z.push(p);else if((p[2]=='h'&&p[1]<z[z.length-1][1])||(p[2]=='l'&&p[1]>z[z.length-1][1]))z[z.length-1]=p});return z.map(p=>[F.X(p[0]),p[1],p[2]])}
+function ema(D,n){const k=2/(n+1);let e=D[0].c;return D.map(d=>e=d.c*k+e*(1-k))}
+// line chart for step 1-3
+seed=3;const LINE=[];{let p=0;for(let i=0;i<=120;i++){p+=(rnd()-.42)*14;LINE.push([260+i*11.5,600-p*1.0-Math.sin(i/9)*40])}}
+// ---- steps ----
+const S=[
+ // 0 welcome: board, axes draw in, "now" dot pulses at right edge
+ {d:6,f(t){axes(ease(t/2.5));const a=ease((t-2.6)/.6);dot(1680,520,12+3*Math.sin(t*4),CH.y,a);chalkPath([[1680,520],[1680,880]],CH.y,3,a*.5,[10,14]);chalkPath([[250,520],[1680,520]],CH.y,3,a*.35,[10,14])}},
+ // 1 price is a number that keeps changing: line draws left to right
+ {d:7,f(t){axes();const p=partial(LINE,ease(t/5.5));chalkPath(p,CH.w,5);const e=p[p.length-1];dot(e[0],e[1],11,CH.y)}},
+ // 2 zoom into one chunk: box around a segment, then enlarged copy with OHLC dots
+ {d:8,f(t){axes(1,.5);chalkPath(LINE,CH.w,5,.55);let i0=52,i1=63;for(let s0=20;s0<100;s0++){const sg=LINE.slice(s0,s0+12);const ys=sg.map(p=>p[1]);const ih=ys.indexOf(Math.min(...ys)),il=ys.indexOf(Math.max(...ys));if(ih>2&&ih<9&&il>2&&il<9&&Math.abs(ih-il)>=3&&Math.max(...ys)-Math.min(...ys)>40){i0=s0;i1=s0+11;break}}const seg=LINE.slice(i0,i1+1);const xs=seg.map(p=>p[0]),ys=seg.map(p=>p[1]);const bx0=Math.min(...xs)-10,bx1=Math.max(...xs)+10,by0=Math.min(...ys)-20,by1=Math.max(...ys)+20;
+  const a1=ease(t/.8);chalkPath(partial([[bx0,by0],[bx1,by0],[bx1,by1],[bx0,by1],[bx0,by0]],a1),CH.y,4,1);
+  const z=ease((t-1.2)/1.2);if(z>0){const cx=1360,cy=470;const ZS=[[0,0],[1,-22],[2,-48],[3,-30],[4,-78],[5,-44],[6,-8],[7,34],[8,12],[9,-14],[10,-36],[11,-56]];const mx=(bx0+bx1)/2,my=(by0+by1)/2;
+   const big=ZS.map(([k,dy])=>[lerp(mx+(k-5.5)*4,cx+(k-5.5)*52,z),lerp(my+dy*.25,cy+dy*2.8,z)]);
+   x.save();x.globalAlpha=z;x.fillStyle="#29473B";const bw=lerp(bx1-bx0,700,z),bh=lerp(by1-by0,480,z);x.fillRect(lerp(mx,cx,z)-bw/2,lerp(my,cy,z)-bh/2,bw,bh);x.restore();
+   chalkPath(partial([[lerp(mx,cx,z)-bw/2,lerp(my,cy,z)-bh/2],[lerp(mx,cx,z)+bw/2,lerp(my,cy,z)-bh/2],[lerp(mx,cx,z)+bw/2,lerp(my,cy,z)+bh/2],[lerp(mx,cx,z)-bw/2,lerp(my,cy,z)+bh/2],[lerp(mx,cx,z)-bw/2,lerp(my,cy,z)-bh/2]],1),CH.y,4,z);
+   chalkPath(partial(big,ease((t-1.6)/1.4)),CH.w,6,z);
+   const k=[[big[0],CH.b,3.2],[big[4],CH.g,4.1],[big[7],CH.r,5.0],[big[11],CH.y,5.9]];k.forEach(([p,col,tt])=>dot(p[0],p[1],15,col,ease((t-tt)/.4)))}}},
+ // 3 those four points become one candle
+ {d:7,f(t){const cx=960,o=600,h=330,l=760,cl=420;const m=ease((t-0.6)/1.6);
+  dot(lerp(860,cx,m),o,14,CH.b,1-m*.6);dot(lerp(990,cx,m),h,14,CH.g,1-m*.6);dot(lerp(900,cx,m),l,14,CH.r,1-m*.6);dot(lerp(1060,cx,m),cl,14,CH.y,1-m*.6);
+  if(m>.3){const g=ease((t-1.4)/1.4);candle(cx,o,h,l,cl,150,g,g)}
+  const b=ease((t-3.4)/.6);chalkPath([[cx+110,h],[cx+180,h]],CH.g,3,b,[8,10]);chalkPath([[cx+110,l],[cx+180,l]],CH.r,3,b,[8,10]);chalkPath([[cx-110,o],[cx-180,o]],CH.b,3,b,[8,10]);chalkPath([[cx-110,cl],[cx-180,cl]],CH.y,3,b,[8,10])}},
+ // 4 green vs red
+ {d:7,f(t){const a=ease(t/.8),b=ease((t-2.2)/.8);candle(700,640,330,760,420,170,a,a);arrow(470,700,470,380,CH.g,ease((t-1)/.6));candle(1220,420,330,760,640,170,b,b);arrow(1450,380,1450,700,CH.r,ease((t-3.2)/.6))}},
+ // 5 candles build the chart
+ {d:9,f(t){axes();const F=frame(UP,290,1640,190,860);drawCandles(UP,F,t/0.3)}},
+ // 6 uptrend: zigzag + higher highs / higher lows
+ {d:8,f(t){axes();const F=frame(UP,290,1640,190,860);drawCandles(UP,F,99,.75,false);const z=swings(UP,F);chalkPath(partial(z.map(p=>[p[0],p[1]]),ease(t/3)),CH.y,6);
+  z.forEach((p,i)=>{const a=ease((t-3.2-i*.3)/.4);dot(p[0],p[1],13,p[2]=='h'?CH.g:CH.b,a)})}},
+ // 7 downtrend
+ {d:9,f(t){axes();const F=frame(DN,290,1640,190,860);drawCandles(DN,F,t/0.22,.9);if(t>6){const z=swings(DN,F);chalkPath(partial(z.map(p=>[p[0],p[1]]),ease((t-6)/2)),CH.y,6)}}},
+ // 8 sideways: floor & ceiling
+ {d:9,f(t){axes();const F=frame(SW,290,1640,190,860,.35);drawCandles(SW,F,t/0.22,.9);let hi=-1e9,lo=1e9;SW.forEach(d=>{hi=Math.max(hi,d.h);lo=Math.min(lo,d.l)});const a=ease((t-6)/.8);
+  chalkPath([[290,F.Y(hi)],[1640,F.Y(hi)]],CH.r,6,a,[24,16]);chalkPath([[290,F.Y(lo)],[1640,F.Y(lo)]],CH.g,6,a,[24,16])}},
+ // 9 where would YOU get in? (pullback)
+ {d:8,f(t){axes();const F=frame(PB,290,1640,190,860);drawCandles(PB,F,Math.min(t/0.2,20),1);if(t>4.2){const i=18,d=PB[i];const a=ease((t-4.2)/.4);circleChalk(F.X(i),F.Y(d.l)+10,95,CH.y,ease((t-4.2)/1),1);qmark(F.X(i)+170,F.Y(d.l)-60,1.4,CH.y,ease((t-5.2)/.5))}}},
+ // 10 coming up: the Rainbow + both VWAPs fade onto the same chart, the rest of the candles finish
+ {d:12,f(t){axes();const F=frame(PB,290,1640,190,860);const n=20+clamp((t-4)/0.35,0,10);drawCandles(PB,F,n,.85);
+  const L=[[250,'#EDEDED',9],[110,CH.bl,7],[24,CH.k,7],[13,CH.y,6],[8,CH.o,6],[5,CH.r,6]];
+  L.forEach(([k,col,w],j)=>{const e=ema(PB,k),a=ease((t-.3-j*.45)/.6);const pts=e.slice(0,Math.ceil(n)).map((v,i)=>[F.X(i),F.Y(v)]);if(k==24)chalkPath(pts,'#CFCFCF',w+5,a*.55);if(k==250)chalkPath(pts,'#777',w+4,a*.6);chalkPath(pts,col,w,a)});
+  const vw=(off,col,tt)=>{const a=ease((t-tt)/.6);const pts=PB.slice(0,Math.ceil(n)).map((d,i)=>[F.X(i),F.Y(PB.slice(0,i+1).reduce((s,q)=>s+(q.h+q.l+q.c)/3,0)/(i+1)+off)]);chalkPath(pts,col,5,a,[18,12])};
+  vw(-3,CH.p,3.2);vw(0,CH.cy,3.6)}},
+ // 11 class dismissed: clean board, a chalk star
+ {d:5,f(t){const a=ease(t/1.2);const pts=[];for(let i=0;i<=10;i++){const r=i%2?70:170,an=-Math.PI/2+i*Math.PI/5;pts.push([960+Math.cos(an)*r,520+Math.sin(an)*r])}chalkPath(partial(pts,a),CH.y,9,1)}}
+];
+// ---- player ----
+let step=0,t0=performance.now(),blank=false;const AUTO=/auto/.test(location.search);
+function render(T){x.drawImage(board,0,0);if(blank)return;const s=S[step];x.save();const fade=ease(T/.45);x.globalAlpha=1;s.f(T);x.restore();if(fade<1){x.save();x.globalAlpha=1-fade;x.drawImage(board,0,0);x.restore()}
+ // tiny step pips bottom-right (subtle, for the presenter)
+ x.save();x.globalAlpha=.18;for(let i=0;i<S.length;i++){x.fillStyle=i==step?CH.y:CH.w;x.beginPath();x.arc(1830-(S.length-1-i)*16,1000,4,0,7);x.fill()}x.restore()}
+function go(n){step=clamp(n,0,S.length-1);t0=performance.now();blank=false}
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();go(step+1)}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(step-1)}else if(e.key=='r'||e.key=='R')go(step);else if(e.key=='f'||e.key=='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}else if(e.key=='b'||e.key=='B')blank=!blank});
+c.addEventListener('click',()=>go(step+1));c.addEventListener('contextmenu',e=>{e.preventDefault();go(step-1)});
+// auto mode (for the preview video): steps play back to back
+const OFF=[];{let a=0;S.forEach(s=>{OFF.push(a);a+=s.d})}window.DUR=OFF[OFF.length-1]+S[S.length-1].d;
+window.draw=function(t){let i=S.length-1;while(i>0&&t<OFF[i])i--;step=i;render(t-OFF[i])};
+if(!AUTO){(function loop(){render((performance.now()-t0)/1000);requestAnimationFrame(loop)})()}
+</script></body></html>
